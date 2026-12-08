@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>信息棱镜 · 线下测试主持台</title>
+  <meta name="description" content="《信息棱镜》线下游玩测试主持台：五阶段流程、计时、翻面、私密核查、匿名投票与双线结算。">
+  <meta name="theme-color" content="#17181c">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon-paper.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="app-header">
+      <a class="brand" href="#" aria-label="信息棱镜 线下测试主持台">
+        <img class="brand-logo" src="assets/logo-paper.png" alt="信息棱镜 THE INFO PRISM" width="1200" height="515">
+        <span class="brand-sub">线下测试主持台<br>OFFLINE KIT</span>
+      </a>
+      <div class="header-tools">
+        <label class="select-field">
+          <span>事件</span>
+          <select id="eventSelect" aria-label="选择事件"></select>
+        </label>
+        <label class="select-field">
+          <span>人数</span>
+          <select id="playerCountSelect" aria-label="选择玩家人数"></select>
+        </label>
+        <button class="btn btn-ghost" id="btnMask" type="button" aria-pressed="false">主持遮罩</button>
+        <button class="btn btn-ghost" id="btnHelp" type="button">规则</button>
+        <button class="btn btn-ink" id="btnReset" type="button">重置本局</button>
+      </div>
+    </header>
+
+    <nav class="stage-nav" id="stageNav" aria-label="五阶段流程"></nav>
+
+    <div class="app-body">
+      <main class="stage-panel" id="stagePanel" tabindex="-1"></main>
+      <aside class="sidebar" aria-label="本局状态">
+        <section class="side-card" id="sideEvent"></section>
+        <section class="side-card" id="sideRoles"></section>
+        <section class="side-card" id="sideStatus"></section>
+      </aside>
+    </div>
+
+    <footer class="app-footer">
+      <span>轻量测试版 · 简化计分口径 · 案例与人物均为虚构</span>
+      <span id="saveStatus">本局自动保存</span>
+    </footer>
+  </div>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker" id="modalKicker">HOST ONLY / 仅主持人可见</p>
+          <h2 id="modalTitle">主持人查看</h2>
+        </div>
+        <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

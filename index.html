@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>信息棱镜 · 社交推理与舆论辨析桌游</title>
+  <meta name="description" content="《信息棱镜》是一套关于信息碎片、截取转述与舆论判断的社交推理桌游。9 套校园事件，81 张卡片，3 种角色，5 个阶段。">
+  <meta name="theme-color" content="#0A0B0E">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon-dark.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-nav" id="siteNav">
+    <a class="brand" href="#top" aria-label="信息棱镜 首页">
+      <img class="brand-logo" src="assets/logo-paper.png" alt="信息棱镜 THE INFO PRISM" width="1200" height="515">
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#manifesto">立意</a>
+      <a href="#course">课程</a>
+      <a href="#how">机制</a>
+      <a href="#roles">角色</a>
+      <a href="#experience">体验</a>
+      <a href="#library">卡库</a>
+      <a href="#score">计分</a>
+    </nav>
+    <a class="nav-cta" href="#experience">进入体验 <span aria-hidden="true">↗</span></a>
+    <button class="nav-menu" id="navMenu" aria-label="打开导航" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <a href="#manifesto">立意</a>
+    <a href="#course">课程</a>
+    <a href="#how">机制</a>
+    <a href="#roles">角色</a>
+    <a href="#experience">体验</a>
+    <a href="#library">卡库</a>
+    <a href="#score">计分</a>
+  </div>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>社交推理 · 舆论辨析 · 桌面卡牌</p>
+          <h1 class="hero-title">
+            <span class="hero-title-cn">信息</span>
+            <span class="hero-title-cn hero-title-second">棱镜</span>
+            <span class="hero-title-en" aria-hidden="true">SOCIAL<br>DEDUCTION</span>
+          </h1>
+          <p class="hero-thesis">同一块碎片，换个角度，<br>就是另一种真相。</p>
+          <p class="hero-desc">9 套校园事件，81 张卡片。有人只截了半句话，有人把前提删掉，有人把情绪放大。你要做的，是在投票之前，把被翻面的那两张找出来。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#experience">开始一局体验 <span class="btn-arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#library">浏览事件卡库</a>
+          </div>
+          <dl class="hero-meta">
+            <div><dt>适配人数</dt><dd>6–10<span>人</span></dd></div>
+            <div><dt>单局时长</dt><dd>25–35<span>分钟</span></dd></div>
+            <div><dt>事件卡</dt><dd>9<span>套</span></dd></div>
+            <div><dt>淘汰机制</dt><dd class="meta-word">无<span>全员参与</span></dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <svg class="prism" viewBox="0 0 900 820" fill="none">
+            <defs>
+              <linearGradient id="glass" x1="180" y1="120" x2="640" y2="560" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F3F0E7" stop-opacity=".16"/>
+                <stop offset=".55" stop-color="#59E3D3" stop-opacity=".05"/>
+                <stop offset="1" stop-color="#A88BFF" stop-opacity=".12"/>
+              </linearGradient>
+              <linearGradient id="spectrum" x1="560" y1="430" x2="900" y2="430" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#59E3D3"/>
+                <stop offset=".28" stop-color="#A88BFF"/>
+                <stop offset=".55" stop-color="#FF7AB6"/>
+                <stop offset=".78" stop-color="#FFC857"/>
+                <stop offset="1" stop-color="#74E0A8"/>
+              </linearGradient>
+              <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="14"/>
+              </filter>
+              <filter id="softer" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4"/>
+              </filter>
+            </defs>
+
+            <g class="prism-grid" opacity=".5">
+              <path d="M60 120h780M60 240h780M60 360h780M60 480h780M60 600h780M60 720h780" stroke="#F3F0E7" stroke-opacity=".05"/>
+              <path d="M120 70v700M240 70v700M360 70v700M480 70v700M600 70v700M720 70v700M840 70v700" stroke="#F3F0E7" stroke-opacity=".04"/>
+            </g>
+
+            <g class="prism-beam">
+              <path d="M-40 322 318 356" stroke="#F3F0E7" stroke-opacity=".18" stroke-width="16" filter="url(#soft)"/>
+              <path d="M-40 322 318 356" stroke="#F3F0E7" stroke-opacity=".9" stroke-width="2"/>
+            </g>
+
+            <path class="prism-body" d="M438 122 676 566H228Z" fill="url(#glass)" stroke="#F3F0E7" stroke-opacity=".68" stroke-width="1.2"/>
+            <path class="prism-edge" d="M318 356 438 380 612 438" stroke="url(#spectrum)" stroke-width="2" filter="url(#softer)"/>
+
+            <g class="prism-fan" filter="url(#soft)">
+              <path d="M566 452 900 176v38L586 472Z" fill="#59E3D3" opacity=".34"/>
+              <path d="M578 468 900 292v42L592 490Z" fill="#A88BFF" opacity=".32"/>
+              <path d="M586 486 900 414v42L594 508Z" fill="#FF7AB6" opacity=".3"/>
+              <path d="M588 506 900 536v42L590 528Z" fill="#FFC857" opacity=".3"/>
+              <path d="M584 526 900 660v46L578 548Z" fill="#74E0A8" opacity=".26"/>
+            </g>
+            <g class="prism-fan-lines" opacity=".8">
+              <path d="M566 452 900 176" stroke="#59E3D3" stroke-opacity=".55"/>
+              <path d="M578 468 900 292" stroke="#A88BFF" stroke-opacity=".55"/>
+              <path d="M586 486 900 414" stroke="#FF7AB6" stroke-opacity=".5"/>
+              <path d="M588 506 900 536" stroke="#FFC857" stroke-opacity=".5"/>
+              <path d="M584 526 900 660" stroke="#74E0A8" stroke-opacity=".45"/>
+            </g>
+
+            <g class="prism-annot" fill="#F3F0E7" font-family="SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="2">
+              <text x="44" y="300" opacity=".55">ORIGINAL / 原始事实</text>
+              <text x="640" y="748" opacity=".55">REFRACTED / 被转述的版本</text>
+              <text x="292" y="338" opacity=".38">01</text>
+              <text x="700" y="360" opacity=".38">03</text>
+            </g>
+            <circle cx="438" cy="380" r="3" fill="#F3F0E7"/>
+            <circle cx="318" cy="356" r="2.5" fill="#F3F0E7" opacity=".7"/>
+          </svg>
+          <div class="float-tag float-tag-a"><span>FACT</span> / 03</div>
+          <div class="float-tag float-tag-b"><span>已被翻面</span><i></i></div>
+          <p class="prism-caption"><span>折射率</span> 1.52 <b>·</b> <span>入射角</span> 42°</p>
+        </div>
+      </div>
+
+      <div class="hero-ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span>截取</span><i></i><span>删减前提</span><i></i><span>情绪放大</span><i></i><span>局部翻面</span><i></i><span>二次生成</span><i></i><span>张冠李戴</span><i></i><span>信息碎片</span><i></i><span>独立判断</span><i></i>
+          <span>截取</span><i></i><span>删减前提</span><i></i><span>情绪放大</span><i></i><span>局部翻面</span><i></i><span>二次生成</span><i></i><span>张冠李戴</span><i></i><span>信息碎片</span><i></i><span>独立判断</span><i></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto paper" id="manifesto">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow dark">01 / 立意</p>
+            <h2>信息不是消失了，<br>是被换了一个角度。</h2>
+          </div>
+          <p class="section-lede dark">这套牌不讨论“真假二分”。它讨论的是：一句真话被截掉后半句、一个结果被抽掉前提、一张截图被换个署名之后，我们还能不能把判断做在投票之前。</p>
+        </div>
+
+        <div class="manifesto-grid">
+          <blockquote class="manifesto-quote">
+            <p>“信息本身往往并非彻底虚构，但<strong>截取、删减前提、局部翻面篡改与情绪加工</strong>，会扭曲事实全貌。”</p>
+            <footer>——《信息棱镜》核心设计立意</footer>
+          </blockquote>
+
+          <div class="cut-demo">
+            <div class="cut-card cut-card-front">
+              <p class="card-label">正面 / 原貌版本</p>
+              <p>260 块钱我垫了一个星期，账目表就挂在公众号上，谁的数字有疑问，随时来找我当面核对……我不想因为几十块钱被扣一个“账目不清”的名声，你自己掂量。</p>
+              <span class="cut-tag">完整语境</span>
+            </div>
+            <div class="cut-mark" aria-hidden="true">
+              <span>截取</span>
+              <i></i>
+            </div>
+            <div class="cut-card cut-card-back">
+              <p class="card-label">背面 / 篡改版本</p>
+              <p>你那份到底什么进度，别糊弄。<em>……</em>你自己掂量。</p>
+              <p class="cut-note">删掉“账目随时公开核对”，一句话就从催缴变成了威胁。</p>
+              <span class="cut-tag cut-tag-red">掐尾截句</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="manifesto-stats">
+          <div><b>9</b><span>套事件卡</span></div>
+          <div><b>81</b><span>张卡片</span></div>
+          <div><b>135</b><span>个待打印卡面</span></div>
+          <div><b>3</b><span>种角色</span></div>
+          <div class="manifesto-course"><span>课程关联</span>第二章《凝道成德》· 第五章《法者法之端》· 第六章《科技与人文》</div>
+        </div>
+
+        <figure class="brand-strip">
+          <span class="brand-strip-rule" aria-hidden="true"></span>
+          <div class="brand-strip-main">
+            <div class="brand-stack">
+              <img class="brand-ghost" src="assets/logo-prism.webp" alt="" aria-hidden="true" width="1600" height="687" loading="lazy">
+              <img class="brand-ink" src="assets/logo-ink.png" alt="信息棱镜 THE INFO PRISM 官方标识" width="1200" height="515" loading="lazy">
+            </div>
+            <figcaption><span>OFFICIAL WORDMARK</span><span>THE INFO PRISM · 2026</span></figcaption>
+          </div>
+          <span class="brand-strip-rule" aria-hidden="true"></span>
+        </figure>
+      </div>
+    </section>
+
+
+    <!-- COURSE -->
+    <section class="course paper" id="course">
+      <div class="wrap">
+        <div class="section-head split">
+          <div>
+            <p class="eyebrow dark">02 / 课程关联</p>
+            <h2>把课程概念，<br>做成可体验的规则。</h2>
+          </div>
+          <p class="section-lede dark">对应《大学生思想文化素养》第二章、第五章、第六章。用一局游戏，把“明辨—程序—责任”从概念变成判断。</p>
+        </div>
+
+        <div class="course-grid">
+          <article class="course-card">
+            <span class="course-num">第二章 / 凝道成德</span>
+            <h3>价值判断</h3>
+            <p class="course-q">在价值多元、信息纷繁的社会中，青年如何形成稳定而开放的价值判断？</p>
+            <ul class="course-points">
+              <li>勤学 · 修德 · 明辨 · 笃实</li>
+              <li>价值多样与价值虚无</li>
+              <li>个人选择与公共责任</li>
+            </ul>
+            <div class="course-events">对应事件 <b>E01 · E04 · E09</b></div>
+          </article>
+
+          <article class="course-card">
+            <span class="course-num">第五章 / 法者法之端</span>
+            <h3>程序与证据</h3>
+            <p class="course-q">自由为什么需要秩序，德治与法治又如何共同塑造可信赖的公共生活？</p>
+            <ul class="course-points">
+              <li>德法相济 · 自由与秩序</li>
+              <li>程序意识 · 证据思维</li>
+              <li>网络表达、隐私与名誉权</li>
+            </ul>
+            <div class="course-events">对应事件 <b>E01 · E04 · E05 · E07 · E09</b></div>
+          </article>
+
+          <article class="course-card">
+            <span class="course-num">第六章 / 科技与人文</span>
+            <h3>技术与责任</h3>
+            <p class="course-q">当人工智能深度参与知识生产与社会生活，人如何使用技术而不被技术逻辑支配？</p>
+            <ul class="course-points">
+              <li>科技向善 · 以人为本</li>
+              <li>真实性 · 透明性 · 主体责任</li>
+              <li>AI 代拍与学术诚信</li>
+            </ul>
+            <div class="course-events">对应事件 <b>E08 · E09</b></div>
+          </article>
+        </div>
+
+        <div class="course-goals">
+          <span class="course-goals-label">COURSE GOALS / 课程目标</span>
+          <div class="course-goal"><b>01</b>理论认知</div>
+          <div class="course-goal"><b>02</b>分析判断</div>
+          <div class="course-goal"><b>03</b>价值养成</div>
+          <div class="course-goal"><b>04</b>实践表达</div>
+        </div>
+
+        <div class="course-note">
+          <p><b>项目定位：</b>小组项目《信息棱镜》以桌游回应“校园匿名爆料与舆论辨析”的现实问题；把课程主题、现实话题与方案设计连成一条可体验的逻辑线。</p>
+          <a class="course-link" href="#library">查看 9 套事件卡 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section class="how dark" id="how">
+      <div class="wrap">
+        <div class="section-head split">
+          <div>
+            <p class="eyebrow">03 / 机制</p>
+            <h2>五步，<br>把一块碎片翻回原貌。</h2>
+          </div>
+          <p class="section-lede">没有淘汰，没有出局。每个人都要在信息不完整的情况下做出判断——这本身就是游戏想讨论的事。</p>
+        </div>
+
+        <div class="how-grid">
+          <div class="table-diagram" aria-label="桌面卡片示意">
+            <div class="diagram-head">
+              <span class="mono">TABLE / 08:45</span>
+              <span class="diagram-status"><i></i>2 张已被翻面</span>
+            </div>
+
+            <div class="diagram-base">
+              <div class="mini-base">
+                <span class="mini-pin"></span>
+                <b>基础卡 A</b>
+                <p>财务公示与退社声明</p>
+                <em>公有锚点 · 不可篡改</em>
+              </div>
+              <div class="mini-base">
+                <span class="mini-pin"></span>
+                <b>基础卡 B</b>
+                <p>校园匿名墙热帖截图</p>
+                <em>公有锚点 · 不可篡改</em>
+              </div>
+            </div>
+
+            <div class="diagram-extra">
+              <div class="mini-card"><span>01</span><b>聊天记录</b><i class="flip-dot"></i></div>
+              <div class="mini-card is-flipped"><span>02</span><b>私聊转述</b><i class="flip-stamp">翻</i></div>
+              <div class="mini-card"><span>03</span><b>结算表</b><i class="flip-dot"></i></div>
+              <div class="mini-card is-flipped"><span>04</span><b>教师记录</b><i class="flip-stamp">翻</i></div>
+              <div class="mini-card"><span>05</span><b>比对说明</b><i class="flip-dot"></i></div>
+              <div class="mini-card"><span>06</span><b>退社申请</b><i class="flip-dot"></i></div>
+            </div>
+
+            <div class="diagram-foot">
+              <span>附加卡 ×6</span>
+              <span>6–8 人最多 2 张</span>
+              <span>至少留 4 张对照</span>
+            </div>
+            <p class="diagram-note">翻面不是“造一张新卡”，只是在已有信息上做删减、截取、换序或放大。留在正面的那四张，就是拆穿它的锚点。</p>
+          </div>
+
+          <ol class="steps">
+            <li>
+              <span class="step-num">01</span>
+              <div class="step-body">
+                <h3>发牌 · 亮出锚点</h3>
+                <p>主持人私藏事件母卡，桌面摊开 2 张基础信息卡；按人数配置秘密分发身份。先确定所有人都同意的事实。</p>
+              </div>
+              <span class="step-time">3 min</span>
+            </li>
+            <li>
+              <span class="step-num">02</span>
+              <div class="step-body">
+                <h3>闭眼 · 翻面</h3>
+                <p>6 张附加信息卡公开。剪辑怪睁眼，按人数从中最多翻 2–3 张到背面，展示篡改版本；其余保持原貌。</p>
+              </div>
+              <span class="step-time">6 min</span>
+            </li>
+            <li>
+              <span class="step-num">03</span>
+              <div class="step-body">
+                <h3>睁眼 · 先行溯源</h3>
+                <p>全员阅读 8 张公有卡。核查员可私下核查 1 张，主持人只回复“原貌未改”或“已被翻面篡改”，结果不公开。</p>
+              </div>
+              <span class="step-time">4 min</span>
+            </li>
+            <li>
+              <span class="step-num">04</span>
+              <div class="step-body">
+                <h3>竞选 · 两轮发言</h3>
+                <p>选出管理员。每轮发言前，管理员二选一发动【禁言】或【加言】；每人 45 秒，围绕时间线、前提与立场交锋。</p>
+              </div>
+              <span class="step-time">15 min</span>
+            </li>
+            <li>
+              <span class="step-num">05</span>
+              <div class="step-body">
+                <h3>投票 · 双线结算</h3>
+                <p>匿名投票：选真相版本、指认剪辑怪；吃瓜群众加答 2 道核心追问。阵营胜负与个人得分分开结算，评出 MVP。</p>
+              </div>
+              <span class="step-time">7 min</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROLES -->
+    <section class="roles paper" id="roles">
+      <div class="wrap">
+        <div class="section-head split">
+          <div>
+            <p class="eyebrow dark">04 / 角色</p>
+            <h2>三种位置，<br>三种看信息的方式。</h2>
+          </div>
+          <p class="section-lede dark">核查员守住事实，剪辑怪制造版本，吃瓜群众代表沉默的大多数。没有人被淘汰，但每个人都要为自己的判断负责。</p>
+        </div>
+
+        <div class="role-grid">
+          <article class="role role-check">
+            <div class="role-glyph">核</div>
+            <p class="role-camp">好人阵营</p>
+            <h3>核查员</h3>
+            <p class="role-desc">主动求证、梳理逻辑、守住事实底线的理性力量。</p>
+            <ul>
+              <li><b>先行溯源</b>　附加卡公开后、发言开始前，私下核查 1 张卡，结果不公开。</li>
+              <li><b>讨论后核查</b>　两轮发言结束，再获得 1 次单独私密核查。</li>
+            </ul>
+            <p class="role-win"><span>胜利条件</span>多数玩家采信原始真相版本</p>
+          </article>
+
+          <article class="role role-clip">
+            <div class="role-glyph">剪</div>
+            <p class="role-camp">暗流阵营</p>
+            <h3>剪辑怪 / 标题党</h3>
+            <p class="role-desc">擅长掐头去尾、偷换前提、制造情绪冲突的带节奏者。</p>
+            <ul>
+              <li><b>局部翻面</b>　在 6 张附加卡中，6–8 人局最多翻 2 张，9–10 人局最多翻 3 张，只能歪曲已有信息，不能凭空编造。</li>
+              <li><b>伪装核查</b>　讨论结束后混在人群中提交 1 次私密核查，伪装身份。</li>
+            </ul>
+            <p class="role-win"><span>胜利条件</span>多数玩家采信扭曲版本</p>
+          </article>
+
+          <article class="role role-crowd">
+            <div class="role-glyph">吃</div>
+            <p class="role-camp">中立 · 单人竞争 MVP</p>
+            <h3>吃瓜群众</h3>
+            <p class="role-desc">不代表任何阵营，只代表网络空间里的大多数普通网民。</p>
+            <ul>
+              <li><b>独立判断</b>　没有先行核查特权，也不篡改信息；讨论后拥有 1 次私密核查。</li>
+              <li><b>争夺 MVP</b>　答对 2 道核心追问、准确投票与指认，冲击全场最高分。</li>
+            </ul>
+            <p class="role-win"><span>胜利条件</span>不参与阵营输赢，只争个人最高分</p>
+          </article>
+        </div>
+
+        <div class="role-note">
+          <span class="mono">CONFIG / 6–10 PLAYERS</span>
+          <p>核查员始终保持在 2–3 人的少数比例，无法单靠人数直接碾压；必须依靠清晰的证据比对，去说服占多数的“吃瓜群众”。</p>
+          <a href="#score">查看人数配置 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="experience" id="experience">
+      <div class="wrap">
+        <div class="section-head split">
+          <div>
+            <p class="eyebrow">05 / 体验</p>
+            <h2>翻开一张卡，<br>然后做一次判断。</h2>
+          </div>
+          <div class="exp-intro">
+            <p class="exp-intro-lead">单人体验 · 约 5 分钟</p>
+            <p>系统会随机翻面 2 张附加卡；你只有 1 次私密核查机会。读完再查，查完再答，答完才允许投票。</p>
+          </div>
+        </div>
+
+        <div class="experience-shell" id="experienceShell">
+          <div class="exp-topbar">
+            <div class="exp-case">
+              <span class="mono" id="expCode">CASE / —</span>
+              <strong id="expName">选择一套事件卡</strong>
+            </div>
+            <div class="exp-stepper" id="expStepper" aria-label="体验进度"></div>
+            <button class="exp-exit" id="expReset" type="button" hidden>退出本局 <span aria-hidden="true">×</span></button>
+          </div>
+          <div id="expView" class="exp-view"></div>
+        </div>
+
+        <p class="exp-footnote"><span class="mono">NOTE</span> 体验版为单人改编：把“指认剪辑怪”改为“指认被翻面的卡片”，把“答对核心追问”计入个人得分。完整桌游规则以机制说明书为准。</p>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="library paper" id="library">
+      <div class="wrap">
+        <div class="section-head split">
+          <div>
+            <p class="eyebrow dark">06 / 卡库</p>
+            <h2>九套事件，<br>一份可检索的档案。</h2>
+          </div>
+          <div class="library-tools">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input id="libSearch" type="search" placeholder="搜索事件、标签或关键词" autocomplete="off">
+            </label>
+            <span class="library-count" id="libCount">9 套事件</span>
+          </div>
+        </div>
+
+        <div class="library-table" id="libraryTable"></div>
+
+        <div class="library-note">
+          <p><b>怎么用这份卡库：</b>点击任意一行打开事件档案，可查看母卡、2 张基础卡、6 张双面附加卡与推理提示。完整可编辑版本见随附 Excel《信息棱镜_卡片内容总表.xlsx》。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCORE -->
+    <section class="score dark" id="score">
+      <div class="wrap">
+        <div class="section-head split">
+          <div>
+            <p class="eyebrow">07 / 计分</p>
+            <h2>赢下阵营，<br>不等于赢下判断。</h2>
+          </div>
+          <p class="section-lede">阵营胜负与个人得分分离。即便所在阵营整体失利，只要个人判断准确、核验有效，依然可能凭借高分斩获全场 MVP。</p>
+        </div>
+
+        <div class="score-grid">
+          <div class="score-table-wrap">
+            <div class="table-head"><span class="mono">SCORE / 个人得分</span><span>阵营胜负与个人得分分开结算</span></div>
+            <div class="score-table" id="scoreTable"></div>
+          </div>
+
+          <aside class="score-side">
+            <div class="mvp-card">
+              <span class="mono">MVP / MOST VALUABLE PRISM</span>
+              <b>9</b>
+              <p>单局理论最高分：真相 +3、指认 2 张被翻面卡 +4、2 道追问 +2。</p>
+            </div>
+            <div class="player-table-wrap">
+              <div class="table-head"><span class="mono">PLAYERS / 人数配置</span><span>6–10 人</span></div>
+              <div class="player-table" id="playerTable"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-spectrum" aria-hidden="true"></div>
+    <div class="wrap footer-inner">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <img src="assets/logo-paper.png" alt="信息棱镜 THE INFO PRISM" width="1200" height="515" loading="lazy">
+          <p class="footer-kicker">社交推理与舆论辨析桌游</p>
+        </div>
+        <p class="footer-quote">“谁先承认‘我不知道’，<br>谁反而最接近核查者的本分。”</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h4>项目</h4>
+          <a href="#manifesto">设计立意</a>
+          <a href="#how">五阶段流程</a>
+          <a href="#roles">三大角色</a>
+        </div>
+        <div>
+          <h4>工具</h4>
+          <a href="#experience">单人体验</a>
+          <a href="#library">事件卡库</a>
+          <a href="#score">计分规则</a>
+        </div>
+        <div>
+          <h4>课程</h4>
+          <span>第二章《凝道成德》</span>
+          <span>第五章《法者法之端》</span>
+          <span>第六章《科技与人文》</span>
+          <span>明辨 · 程序 · 责任</span>
+        </div>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© 2026 信息棱镜 · 课程教学与桌游试玩</span>
+      <span>案例事件与人物均为虚构</span>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-bar" aria-hidden="true"></div>
+      <button class="modal-close" type="button" data-close aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+      <div id="modalContent" class="modal-content"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
