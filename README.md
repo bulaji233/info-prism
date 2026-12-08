@@ -1,96 +1,69 @@
-# 信息棱镜 · GitHub Pages 部署包
+# 信息棱镜 THE INFO PRISM
 
-这个文件夹已经整理成可直接部署的静态站点：
+> 同一块碎片，换个角度，就是另一种真相。
 
-- `/`：体验站（信息棱镜主站）
-- `/offline/`：线下游玩测试主持台
-- `.nojekyll`：告诉 GitHub Pages 不要用 Jekyll 处理，避免静态资源被忽略
+《信息棱镜》是一款围绕**社交推理与舆论辨析**的桌面卡牌游戏，也是“大学生思想文化素养”课程的实践项目。玩家面对同一套不完整的信息，要判断谁的说法被截取、拼接或放大，并在投票前找出被翻面的那几张卡。
 
-## 先在本地预览
+## 在线体验
 
-在本文件夹打开终端：
+- **体验站**：<https://bulaji233.github.io/info-prism/>
+- **线下主持台**：<https://bulaji233.github.io/info-prism/offline/>
+
+## 项目内容
+
+- 9 套校园事件卡，覆盖学术诚信、程序复核、标签化传播、网络暴力、隐私边界等议题
+- 81 张卡片、135 个待打印卡面
+- 6–10 人局，三类角色：核查员、剪辑怪、吃瓜群众
+- 五阶段流程：发牌与基础信息 → 翻面与先行核查 → 竞选与两轮发言 → 全员私密核查 → 投票与双线结算
+- 体验站：单人改编体验，随机翻 2 张、最多指认 2 张
+- 线下主持台：面向围桌游玩的主持工具，含计时、私密核查、匿名投票、MVP 与记录导出
+
+## 课程关联
+
+项目对应《大学生思想文化素养》课程中的：
+
+- 第二章《凝道成德》
+- 第五章《法者法之端》
+- 第六章《科技与人文》
+
+把“事实与情绪”“程序与责任”“技术与人的判断”转成可玩的课堂讨论。
+
+## 目录结构
+
+```text
+.
+├── index.html          # 体验站入口
+├── styles.css
+├── app.js
+├── data.js             # 9 套事件与课程关联数据
+├── assets/             # 品牌标识与 favicon
+└── offline/            # 线下主持台
+    ├── index.html
+    ├── styles.css
+    ├── app.js
+    └── data.js
+```
+
+事件、卡片与课程关联都集中在 `data.js`，修改内容只需要改这一处。
+
+## 本地运行
 
 ```bash
-cd "/Users/wujuyuan/Documents/lingxi-claw/20261205-10-10-01-638/github-pages"
 python3 -m http.server 8000
 ```
 
-浏览器打开：
+打开：
 
 - 主站：<http://localhost:8000/>
 - 线下主持台：<http://localhost:8000/offline/>
 
-按 `Ctrl + C` 停止本地服务。
+## 技术说明
 
-## 部署到 GitHub Pages
+- 原生 HTML / CSS / JavaScript，无构建步骤
+- 纯静态站点，可直接托管在 GitHub Pages
+- 响应式布局，适配桌面与手机
+- 无后端、无数据库，所有进度保存在浏览器本地
 
-### 1. 新建仓库
+## 说明
 
-登录 GitHub，点击右上角 `+` → `New repository`：
-
-- Repository name 填 `info-prism`（也可以换成别的名字）
-- 选择 `Public`
-- 不要勾选 `Add a README file`
-- 点击 `Create repository`
-
-### 2. 推送这个文件夹
-
-在终端逐行执行（把 `<你的GitHub用户名>` 换成你的用户名）：
-
-```bash
-cd "/Users/wujuyuan/Documents/lingxi-claw/20261205-10-10-01-638/github-pages"
-git init
-git add .
-git commit -m "deploy info prism"
-git branch -M main
-git remote add origin https://github.com/<你的GitHub用户名>/info-prism.git
-git push -u origin main
-```
-
-如果这是你第一次用 Git，`git commit` 前可能需要先设置邮箱和名字：
-
-```bash
-git config --global user.name "你的名字"
-git config --global user.email "你的邮箱"
-```
-
-`git push` 弹出密码框时，GitHub 不接受账户登录密码，请使用 Personal Access Token（Settings → Developer settings → Personal access tokens，勾选 `repo` 权限），把 token 当作密码粘贴。
-
-### 3. 打开 GitHub Pages
-
-进入仓库页面 → `Settings` → 左侧 `Pages`：
-
-- `Source` 选择 `Deploy from a branch`
-- `Branch` 选择 `main`，目录选择 `/ (root)`
-- 点击 `Save`
-
-等待 1–2 分钟，页面顶部会出现访问地址：
-
-- 主站：`https://<你的GitHub用户名>.github.io/info-prism/`
-- 线下主持台：`https://<你的GitHub用户名>.github.io/info-prism/offline/`
-
-以后每次修改后，重新复制文件到这个文件夹，再执行：
-
-```bash
-git add .
-git commit -m "更新网页"
-git push
-```
-
-GitHub Pages 会自动重新发布，通常 1 分钟内生效。
-
-## 如何从源项目同步最新文件
-
-源项目在这里：
-
-- 体验站：`/Users/wujuyuan/Documents/lingxi-claw/20261205-10-10-01-638/信息棱镜_体验站`
-- 线下主持台：`/Users/wujuyuan/Documents/lingxi-claw/20261205-10-10-01-638/信息棱镜_线下测试`
-
-主站需要同步：`index.html`、`styles.css`、`app.js`、`data.js`、`assets/`。
-线下主持台需要同步：`index.html`、`styles.css`、`app.js`、`data.js`、`assets/`，放进本文件夹的 `offline/`。
-
-注意：只复制静态文件，不要把源项目里的 `.git`、`.web_builder`、`.DS_Store` 复制进来。
-
-## 可选：用自己的域名
-
-如果以后买了域名，在 `Settings → Pages → Custom domain` 填入域名，并按 GitHub 提示在域名服务商处配置 CNAME 记录。
+事件与人物均为虚构，仅用于课程教学与讨论，不指向任何现实个人或组织。
