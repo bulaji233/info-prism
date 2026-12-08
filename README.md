@@ -46,17 +46,6 @@
 
 事件、卡片与课程关联都集中在 `data.js`，修改内容只需要改这一处。
 
-## 本地运行
-
-```bash
-python3 -m http.server 8000
-```
-
-打开：
-
-- 主站：<http://localhost:8000/>
-- 线下主持台：<http://localhost:8000/offline/>
-
 ## 技术说明
 
 - 原生 HTML / CSS / JavaScript，无构建步骤
