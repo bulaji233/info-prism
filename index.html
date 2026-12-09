@@ -55,7 +55,7 @@
             <span class="hero-title-en" aria-hidden="true">SOCIAL<br>DEDUCTION</span>
           </h1>
           <p class="hero-thesis">同一块碎片，换个角度，<br>就是另一种真相。</p>
-          <p class="hero-desc">9 套校园事件，81 张卡片。有人只截了半句话，有人把前提删掉，有人把情绪放大。你要做的，是在投票之前，把被翻面的那两张找出来。</p>
+          <p class="hero-desc">9 套校园事件，81 张卡片。有人只截了半句话，有人把前提删掉，有人把情绪放大。你要做的，是在投票之前，把被翻面的那三张找出来。</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#experience">开始一局体验 <span class="btn-arrow" aria-hidden="true">→</span></a>
             <a class="btn btn-ghost" href="#library">浏览事件卡库</a>
@@ -161,7 +161,7 @@
 
           <div class="cut-demo">
             <div class="cut-card cut-card-front">
-              <p class="card-label">正面 / 原貌版本</p>
+              <p class="card-label">A 面 / 起始版本</p>
               <p>260 块钱我垫了一个星期，账目表就挂在公众号上，谁的数字有疑问，随时来找我当面核对……我不想因为几十块钱被扣一个“账目不清”的名声，你自己掂量。</p>
               <span class="cut-tag">完整语境</span>
             </div>
@@ -170,7 +170,7 @@
               <i></i>
             </div>
             <div class="cut-card cut-card-back">
-              <p class="card-label">背面 / 篡改版本</p>
+              <p class="card-label">B 面 / 另一版本</p>
               <p>你那份到底什么进度，别糊弄。<em>……</em>你自己掂量。</p>
               <p class="cut-note">删掉“账目随时公开核对”，一句话就从催缴变成了威胁。</p>
               <span class="cut-tag cut-tag-red">掐尾截句</span>
@@ -183,7 +183,7 @@
           <div><b>81</b><span>张卡片</span></div>
           <div><b>135</b><span>个待打印卡面</span></div>
           <div><b>3</b><span>种角色</span></div>
-          <div class="manifesto-course"><span>课程关联</span>第二章《凝道成德》· 第五章《法者法之端》· 第六章《科技与人文》</div>
+          <div class="manifesto-course"><span>课程关联</span>第一至第八章 · 八个关键词</div>
         </div>
 
         <figure class="brand-strip">
@@ -209,46 +209,10 @@
             <p class="eyebrow dark">02 / 课程关联</p>
             <h2>把课程概念，<br>做成可体验的规则。</h2>
           </div>
-          <p class="section-lede dark">对应《大学生思想文化素养》第二章、第五章、第六章。用一局游戏，把“明辨—程序—责任”从概念变成判断。</p>
+          <p class="section-lede dark">对应《大学生思想文化素养》第一至第八章。用一局游戏，把“文以载道—明辨—程序—责任—审美—并行”从概念变成判断。</p>
         </div>
 
-        <div class="course-grid">
-          <article class="course-card">
-            <span class="course-num">第二章 / 凝道成德</span>
-            <h3>价值判断</h3>
-            <p class="course-q">在价值多元、信息纷繁的社会中，青年如何形成稳定而开放的价值判断？</p>
-            <ul class="course-points">
-              <li>勤学 · 修德 · 明辨 · 笃实</li>
-              <li>价值多样与价值虚无</li>
-              <li>个人选择与公共责任</li>
-            </ul>
-            <div class="course-events">对应事件 <b>E01 · E04 · E09</b></div>
-          </article>
-
-          <article class="course-card">
-            <span class="course-num">第五章 / 法者法之端</span>
-            <h3>程序与证据</h3>
-            <p class="course-q">自由为什么需要秩序，德治与法治又如何共同塑造可信赖的公共生活？</p>
-            <ul class="course-points">
-              <li>德法相济 · 自由与秩序</li>
-              <li>程序意识 · 证据思维</li>
-              <li>网络表达、隐私与名誉权</li>
-            </ul>
-            <div class="course-events">对应事件 <b>E01 · E04 · E05 · E07 · E09</b></div>
-          </article>
-
-          <article class="course-card">
-            <span class="course-num">第六章 / 科技与人文</span>
-            <h3>技术与责任</h3>
-            <p class="course-q">当人工智能深度参与知识生产与社会生活，人如何使用技术而不被技术逻辑支配？</p>
-            <ul class="course-points">
-              <li>科技向善 · 以人为本</li>
-              <li>真实性 · 透明性 · 主体责任</li>
-              <li>AI 代拍与学术诚信</li>
-            </ul>
-            <div class="course-events">对应事件 <b>E08 · E09</b></div>
-          </article>
-        </div>
+        <div class="course-grid" id="courseGrid"></div>
 
         <div class="course-goals">
           <span class="course-goals-label">COURSE GOALS / 课程目标</span>
@@ -280,7 +244,7 @@
           <div class="table-diagram" aria-label="桌面卡片示意">
             <div class="diagram-head">
               <span class="mono">TABLE / 08:45</span>
-              <span class="diagram-status"><i></i>2 张已被翻面</span>
+              <span class="diagram-status"><i></i>3 张已被翻面</span>
             </div>
 
             <div class="diagram-base">
@@ -303,56 +267,56 @@
               <div class="mini-card is-flipped"><span>02</span><b>私聊转述</b><i class="flip-stamp">翻</i></div>
               <div class="mini-card"><span>03</span><b>结算表</b><i class="flip-dot"></i></div>
               <div class="mini-card is-flipped"><span>04</span><b>教师记录</b><i class="flip-stamp">翻</i></div>
-              <div class="mini-card"><span>05</span><b>比对说明</b><i class="flip-dot"></i></div>
+              <div class="mini-card is-flipped"><span>05</span><b>比对说明</b><i class="flip-stamp">翻</i></div>
               <div class="mini-card"><span>06</span><b>退社申请</b><i class="flip-dot"></i></div>
             </div>
 
             <div class="diagram-foot">
               <span>附加卡 ×6</span>
-              <span>6–8 人最多 2 张</span>
-              <span>至少留 4 张对照</span>
+              <span>全体剪辑怪合计 3 张</span>
+              <span>至少留 3 张对照</span>
             </div>
-            <p class="diagram-note">翻面不是“造一张新卡”，只是在已有信息上做删减、截取、换序或放大。留在正面的那四张，就是拆穿它的锚点。</p>
+            <p class="diagram-note">翻面不是“造一张新卡”，只是在已有信息上做删减、截取、换序或放大。留在起始面的那三张，就是拆穿另一结局的锚点。</p>
           </div>
 
           <ol class="steps">
             <li>
               <span class="step-num">01</span>
               <div class="step-body">
-                <h3>发牌 · 亮出锚点</h3>
-                <p>主持人私藏事件母卡，桌面摊开 2 张基础信息卡；按人数配置秘密分发身份。先确定所有人都同意的事实。</p>
+                <h3>发牌 · 亮出两个结局</h3>
+                <p>主持人宣读结局 A、B，秘密随机抽取其一作为本局真相；按人数配置发放身份牌。2 张基础卡开局公开，作为全员共识的锚点。</p>
               </div>
               <span class="step-time">3 min</span>
             </li>
             <li>
               <span class="step-num">02</span>
               <div class="step-body">
-                <h3>闭眼 · 翻面</h3>
-                <p>6 张附加信息卡公开。剪辑怪睁眼，按人数从中最多翻 2–3 张到背面，展示篡改版本；其余保持原貌。</p>
+                <h3>翻面 · 全桌看牌</h3>
+                <p>六张附加卡先全部摆到本局真相一侧。剪辑怪闭眼协商，合计翻恰好 3 张到另一面；全员睁眼后，每名核查员各先行核查 1 张。</p>
               </div>
               <span class="step-time">6 min</span>
             </li>
             <li>
               <span class="step-num">03</span>
               <div class="step-body">
-                <h3>睁眼 · 先行溯源</h3>
-                <p>全员阅读 8 张公有卡。核查员可私下核查 1 张，主持人只回复“原貌未改”或“已被翻面篡改”，结果不公开。</p>
-              </div>
-              <span class="step-time">4 min</span>
-            </li>
-            <li>
-              <span class="step-num">04</span>
-              <div class="step-body">
-                <h3>竞选 · 两轮发言</h3>
-                <p>选出管理员。每轮发言前，管理员二选一发动【禁言】或【加言】；每人 45 秒，围绕时间线、前提与立场交锋。</p>
+                <h3>选管理员 · 两轮发言</h3>
+                <p>竞选管理员，每轮发言前必须发动一次【禁言】或【加言】。两轮各 45 秒，围绕时间线、前提与立场交锋。</p>
               </div>
               <span class="step-time">15 min</span>
             </li>
             <li>
+              <span class="step-num">04</span>
+              <div class="step-body">
+                <h3>全员私查 · 各查一张</h3>
+                <p>两轮发言结束，每人独立私密核查 1 张附加卡；核查员累计已有 2 次，其余玩家累计 1 次。结果不公开。</p>
+              </div>
+              <span class="step-time">3 min</span>
+            </li>
+            <li>
               <span class="step-num">05</span>
               <div class="step-body">
-                <h3>投票 · 双线结算</h3>
-                <p>匿名投票：选真相版本、指认剪辑怪；吃瓜群众加答 2 道核心追问。阵营胜负与个人得分分开结算，评出 MVP。</p>
+                <h3>匿名投票 · 双线结算</h3>
+                <p>全员投选结局 A/B、指认 1–2 名剪辑怪；吃瓜群众加答 2 道核心追问。阵营胜负与个人得分分开结算，评出 MVP。</p>
               </div>
               <span class="step-time">7 min</span>
             </li>
@@ -382,7 +346,7 @@
               <li><b>先行溯源</b>　附加卡公开后、发言开始前，私下核查 1 张卡，结果不公开。</li>
               <li><b>讨论后核查</b>　两轮发言结束，再获得 1 次单独私密核查。</li>
             </ul>
-            <p class="role-win"><span>胜利条件</span>多数玩家采信原始真相版本</p>
+            <p class="role-win"><span>胜利条件</span>多数玩家采信本局真相（A 或 B）</p>
           </article>
 
           <article class="role role-clip">
@@ -391,10 +355,10 @@
             <h3>剪辑怪 / 标题党</h3>
             <p class="role-desc">擅长掐头去尾、偷换前提、制造情绪冲突的带节奏者。</p>
             <ul>
-              <li><b>局部翻面</b>　在 6 张附加卡中，6–8 人局最多翻 2 张，9–10 人局最多翻 3 张，只能歪曲已有信息，不能凭空编造。</li>
+              <li><b>局部翻面</b>　六张附加卡先全部摆到本局真相一侧；全体剪辑怪合计翻恰好 3 张，只能歪曲已有信息，不能凭空编造。</li>
               <li><b>伪装核查</b>　讨论结束后混在人群中提交 1 次私密核查，伪装身份。</li>
             </ul>
-            <p class="role-win"><span>胜利条件</span>多数玩家采信扭曲版本</p>
+            <p class="role-win"><span>胜利条件</span>多数玩家采信另一结局</p>
           </article>
 
           <article class="role role-crowd">
@@ -412,7 +376,7 @@
 
         <div class="role-note">
           <span class="mono">CONFIG / 6–10 PLAYERS</span>
-          <p>核查员始终保持在 2–3 人的少数比例，无法单靠人数直接碾压；必须依靠清晰的证据比对，去说服占多数的“吃瓜群众”。</p>
+          <p>核查员始终保持在 1–3 人的少数比例，无法单靠人数直接碾压；必须依靠清晰的证据比对，去说服占多数的“吃瓜群众”。</p>
           <a href="#score">查看人数配置 <span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -428,7 +392,7 @@
           </div>
           <div class="exp-intro">
             <p class="exp-intro-lead">单人体验 · 约 5 分钟</p>
-            <p>系统会随机翻面 2 张附加卡；你只有 1 次私密核查机会。读完再查，查完再答，答完才允许投票。</p>
+            <p>系统会随机翻面 3 张附加卡；你有连续 2 次私密核查机会。读完再查，查完再答，答完才允许投票。</p>
           </div>
         </div>
 
@@ -444,7 +408,7 @@
           <div id="expView" class="exp-view"></div>
         </div>
 
-        <p class="exp-footnote"><span class="mono">NOTE</span> 体验版为单人改编：把“指认剪辑怪”改为“指认被翻面的卡片”，把“答对核心追问”计入个人得分。完整桌游规则以机制说明书为准。</p>
+        <p class="exp-footnote"><span class="mono">NOTE</span> 体验版为单人改编：固定翻面 3 张、连续 2 次核查，结局 A/B 随机；把“指认剪辑怪”改为“指认被翻面的卡片”，把“答对核心追问”计入个人得分。完整桌游规则以机制说明书为准。</p>
       </div>
     </section>
 
@@ -468,7 +432,7 @@
         <div class="library-table" id="libraryTable"></div>
 
         <div class="library-note">
-          <p><b>怎么用这份卡库：</b>点击任意一行打开事件档案，可查看母卡、2 张基础卡、6 张双面附加卡与推理提示。完整可编辑版本见随附 Excel《信息棱镜_卡片内容总表.xlsx》。</p>
+          <p><b>怎么用这份卡库：</b>点击任意一行打开事件档案，可查看母卡、2 张基础卡、6 张双面附加卡与推理提示。事件内容以 Final 版为准。</p>
         </div>
       </div>
     </section>
@@ -494,7 +458,7 @@
             <div class="mvp-card">
               <span class="mono">MVP / MOST VALUABLE PRISM</span>
               <b>9</b>
-              <p>单局理论最高分：真相 +3、指认 2 张被翻面卡 +4、2 道追问 +2。</p>
+              <p>单局理论最高分：本局结局 +3、指认 2 张被翻面卡 +4、2 道追问 +2。</p>
             </div>
             <div class="player-table-wrap">
               <div class="table-head"><span class="mono">PLAYERS / 人数配置</span><span>6–10 人</span></div>
@@ -531,10 +495,10 @@
         </div>
         <div>
           <h4>课程</h4>
-          <span>第二章《凝道成德》</span>
-          <span>第五章《法者法之端》</span>
-          <span>第六章《科技与人文》</span>
-          <span>明辨 · 程序 · 责任</span>
+          <span>第一至第八章</span>
+          <span>文以载道 · 凝道成德</span>
+          <span>修身 · 家国 · 法治</span>
+          <span>科技 · 审美 · 并行</span>
         </div>
       </div>
     </div>

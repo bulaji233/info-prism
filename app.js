@@ -6,16 +6,15 @@
 const EVENTS = window.PRISM_DATA.events;
 const PHASES = ["阅读", "核查", "追问", "投票", "结算"];
 const ACCENTS = ["#59e3d3", "#a88bff", "#ff7ab6", "#ffc857", "#74e0a8", "#59e3d3", "#a88bff", "#ff7ab6"];
-const BEST_KEY = "prism.best.v1";
+const BEST_KEY = "prism.best.v2";
 const MAX_SCORE = 9;
 
 const state = {
   eventIndex: null,
   flipped: [],
   phase: 0,
-  checkUsed: false,
-  checkedCard: null,
-  checkResult: null,
+  checks: [],
+  truthSide: "A",
   quizAnswers: [null, null],
   quizSubmitted: false,
   truthChoice: null,
@@ -36,6 +35,18 @@ const esc = (value) =>
 
 const currentEvent = () => EVENTS[state.eventIndex];
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const otherSide = (side) => (side === "A" ? "B" : "A");
+const truthSide = () => state.truthSide || "A";
+const cardSide = (index) => (state.flipped.includes(index) ? otherSide(truthSide()) : truthSide());
+function endingOf(side) {
+  const event = currentEvent();
+  if (!event) return { key: side, title: "", text: "" };
+  const found = (event.endings || []).find((item) => item.key === side);
+  if (found) return found;
+  return side === "A"
+    ? { key: "A", title: event.truth_short, text: event.truth }
+    : { key: "B", title: event.distort_short, text: event.distort };
+}
 
 function loadBest() {
   try {
@@ -81,6 +92,7 @@ function init() {
   renderPicker();
   renderLibrary();
   renderScoreTables();
+  renderCourseGrid();
   bindNav();
   bindExperience();
   bindModal();
@@ -98,9 +110,9 @@ function renderPicker() {
       <div class="picker-head">
         <div>
           <h3>从 9 套事件里挑一套</h3>
-          <p>每套 8 张公有卡：2 张基础卡 + 6 张附加卡。系统随机翻面 2 张，你只有 1 次私密核查。</p>
+          <p>每套 8 张公有卡：2 张基础卡 + 6 张附加卡。系统随机翻面 3 张，你有连续 2 次私密核查。</p>
         </div>
-        <span class="mono">8 CASES / 5 MIN</span>
+        <span class="mono">9 CASES / 5 MIN</span>
       </div>
       <div class="event-grid">
         ${EVENTS.map((event, index) => eventCardHTML(event, index)).join("")}
@@ -114,6 +126,7 @@ function eventCardHTML(event, index) {
   const best = state.best[event.code];
   return `
     <button class="event-card" type="button" data-start="${index}" style="--accent:${ACCENTS[index % ACCENTS.length]}">
+      <div class="event-cover"><img src="${event.cover}" alt="" width="600" height="836" loading="lazy"></div>
       <div class="event-card-top">
         <span class="event-code">${event.code} / ${event.orig}</span>
         <span class="event-diff" aria-label="难度 ${event.difficulty} / 5">${diffDots(event.difficulty)}</span>
@@ -133,11 +146,10 @@ function startEvent(index) {
   const event = EVENTS[index];
   if (!event) return;
   state.eventIndex = index;
+  state.truthSide = Math.random() < 0.5 ? "A" : "B";
   state.flipped = pickFlipped();
   state.phase = 0;
-  state.checkUsed = false;
-  state.checkedCard = null;
-  state.checkResult = null;
+  state.checks = [];
   state.quizAnswers = [null, null];
   state.quizSubmitted = false;
   state.truthChoice = null;
@@ -160,16 +172,15 @@ function pickFlipped() {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  return pool.slice(0, 2).sort((a, b) => a - b);
+  return pool.slice(0, 3).sort((a, b) => a - b);
 }
 
 function resetToPicker() {
   state.eventIndex = null;
   state.flipped = [];
   state.phase = 0;
-  state.checkUsed = false;
-  state.checkedCard = null;
-  state.checkResult = null;
+  state.checks = [];
+  state.truthSide = "A";
   state.quizAnswers = [null, null];
   state.quizSubmitted = false;
   state.truthChoice = null;
@@ -204,7 +215,8 @@ function renderStepper() {
 
 function gameCardHTML(event, index) {
   const [num, title, front, back] = event.extra[index];
-  const shown = state.flipped.includes(index) ? back : front;
+  const side = cardSide(index);
+  const shown = side === "A" ? front : back;
   const selectable = state.phase === 3;
   const accused = state.accused.includes(index);
   return `
@@ -214,7 +226,7 @@ function gameCardHTML(event, index) {
       ${selectable ? '<span class="accuse-check" aria-hidden="true"></span>' : ""}
       <div class="game-card-top">
         <span class="card-num">CARD / ${num}</span>
-        <span class="card-side">附件 · ${event.code}</span>
+        <span class="card-side">${side} 面 · ${event.code}</span>
       </div>
       <h4 class="card-title">${esc(title)}</h4>
       <p class="card-preview">${esc(shown)}</p>
@@ -240,7 +252,7 @@ function renderGame() {
         <div class="table-main">
           <div class="table-label">
             <span>PUBLIC CARDS / 08 张公有卡</span>
-            <span>${state.phase === 3 ? "点击卡片勾选被翻面的 2 张" : "点击卡片阅读全文"}</span>
+            <span>${state.phase === 3 ? "3 张被翻面，勾选你认为最可疑的 2 张" : "点击卡片阅读全文"}</span>
           </div>
           <div class="base-row">
             ${event.base.map(([code, title, text]) => `
@@ -277,14 +289,15 @@ function sideHTML() {
       <div class="side-role">
         <span>单人改编</span>
         <b>核查员</b>
-        <p>1 次先行溯源。核查结果不公开，也不会暴露你查了哪张。</p>
+        <p>单人版把两次核查连续进行。核查结果不公开，也不会暴露你查了哪张。</p>
       </div>
     </div>
     <div class="side-block">
       <p class="side-label">CHECK / 私密核查</p>
       <div class="check-meter">
-        <span class="check-dot ${state.checkUsed ? "is-used" : ""}"></span>
-        <span>${state.checkUsed ? "已使用 · 1 / 1" : "剩余 1 次"}</span>
+        <span class="check-dot ${state.checks.length > 0 ? "is-used" : ""}"></span>
+        <span class="check-dot ${state.checks.length > 1 ? "is-used" : ""}"></span>
+        <span>${state.checks.length ? `已使用 · ${state.checks.length} / 2` : "剩余 2 次"}</span>
       </div>
     </div>
     <div class="side-block">
@@ -294,7 +307,7 @@ function sideHTML() {
       </ul>
     </div>
     <div class="side-block">
-      <p class="side-note">桌面上始终至少保留 4 张原貌卡。找到它们，就能拆掉篡改版本的暗示。</p>
+      <p class="side-note">6 张附加卡中恰好翻 3 张，桌面上始终至少保留 3 张起始面卡。找到它们，就能拆掉另一结局的暗示。</p>
     </div>
   `;
 }
@@ -318,7 +331,7 @@ function phasePanelHTML() {
           <div>
             <p class="phase-kicker">STEP 01 / 阅读</p>
             <h3 class="phase-title">先把 8 张公有卡读完。</h3>
-            <p class="phase-desc">2 张基础卡是全员共识的锚点；6 张附加卡中，有 2 张已被翻面。先找彼此对不上的地方，再决定查哪一张。</p>
+            <p class="phase-desc">2 张基础卡是全员共识的锚点；6 张附加卡中，恰好 3 张已被翻到另一面。先找彼此对不上的地方，再决定查哪一张。</p>
           </div>
         </div>
         <div class="phase-actions">
@@ -330,41 +343,45 @@ function phasePanelHTML() {
   }
 
   if (state.phase === 1) {
-    if (!state.checkUsed) {
+    if (state.checks.length === 0) {
       return `
         <div class="phase-panel">
           <div class="phase-head">
             <div>
               <p class="phase-kicker">STEP 02 / 私密核查</p>
-              <h3 class="phase-title">你只有 1 次核查。</h3>
-              <p class="phase-desc">点击任意一张附加卡，打开后选择“核查此卡”。主持人只会告诉你：原貌未改，或已被翻面篡改。</p>
+              <h3 class="phase-title">你有 2 次核查。</h3>
+              <p class="phase-desc">单人版把“展示后 1 次 + 讨论后 1 次”合并为连续 2 次。点击任意一张附加卡，打开后选择“核查此卡”。主持人只会告诉你：仍是起始面，或已被翻面。</p>
             </div>
           </div>
           <div class="phase-actions">
-            <span class="phase-note">先想清楚：哪一张卡最可能决定整局判断？把这一次用在刀刃上。</span>
+            <span class="phase-note">先想清楚：哪两张卡最可能决定整局判断？两次机会可以都用在同一张卡上吗——不可以，每张只能查一次。</span>
           </div>
         </div>
       `;
     }
-    const [num, title] = event.extra[state.checkedCard];
+    const last = state.checks[state.checks.length - 1];
+    const [num, title] = event.extra[last.index];
+    const remain = 2 - state.checks.length;
     return `
       <div class="phase-panel">
         <div class="phase-head">
           <div>
             <p class="phase-kicker">STEP 02 / 核查结果</p>
-            <h3 class="phase-title">${state.checkResult ? "这张卡被翻过面。" : "这张卡仍是原貌。"}</h3>
+            <h3 class="phase-title">${last.result ? "这张卡被翻过面。" : "这张卡仍是起始面。"}</h3>
           </div>
         </div>
-        <div class="check-result ${state.checkResult ? "is-bad" : "is-ok"}">
-          <span class="stamp ${state.checkResult ? "" : "is-ok"}">${state.checkResult ? "已被翻面篡改" : "原貌未改"}</span>
+        <div class="check-result ${last.result ? "is-bad" : "is-ok"}">
+          <span class="stamp ${last.result ? "" : "is-ok"}">${last.result ? "已被翻面" : "起始面未改"}</span>
           <p>你核查的是 <b>${num} 号卡 · ${esc(title)}</b>。${
-            state.checkResult
-              ? "它现在展示的是剪辑后的版本，回到其他未翻面的卡，找找哪里对不上。"
+            last.result
+              ? "它现在展示的是与起始面相反的另一面，回到其他未翻面的卡，找找哪里对不上。"
               : "它可以作为对照锚点。再去看那些语气、时间线或数字对不上的卡。"
           }</p>
         </div>
+        <p class="phase-note">已核查：${state.checks.map((item) => `${event.extra[item.index][0]} 号${item.result ? "（被翻面）" : "（起始面）"}`).join(" · ")}</p>
         <div class="phase-actions">
-          <button class="btn btn-small" type="button" data-action="to-quiz">进入核心追问</button>
+          <span class="phase-note">${remain > 0 ? `还可以再核查 ${remain} 张：点击任意未核查的附加卡继续。` : "2 次核查已用完。"}</span>
+          <button class="btn btn-small" type="button" data-action="to-quiz">${remain > 0 ? "结束核查，进入核心追问" : "进入核心追问"}</button>
         </div>
       </div>
     `;
@@ -386,7 +403,7 @@ function phasePanelHTML() {
         <div class="phase-actions">
           ${
             state.quizSubmitted
-              ? '<button class="btn btn-small" type="button" data-action="to-vote">进入匿名投票</button><span class="phase-note">答案已锁定。记住：追问答对，不等于真相版本一定选对。</span>'
+              ? '<button class="btn btn-small" type="button" data-action="to-vote">进入匿名投票</button><span class="phase-note">答案已锁定。记住：追问答对，不等于本局结局一定选对。</span>'
               : '<button class="btn btn-small" type="button" data-action="submit-quiz">提交答案</button><span class="phase-note">两道题都要作答。提交后会显示解析。</span>'
           }
         </div>
@@ -402,23 +419,28 @@ function phasePanelHTML() {
           <div>
             <p class="phase-kicker">STEP 04 / 匿名投票</p>
             <h3 class="phase-title">你采信哪一版？</h3>
-            <p class="phase-desc">先选真相版本，再在下方 6 张卡里勾选你认为被翻面的 2 张。可以少选，但至少要指认 1 张。</p>
+            <p class="phase-desc">先选你采信的本局结局，再在下方 6 张卡里勾选你认为被翻面的 2 张。6 张中恰好 3 张被翻，可以少选，但至少要指认 1 张。</p>
           </div>
         </div>
         <div class="vote-grid">
-          ${order.map((key, index) => `
+          ${order.map((key) => {
+            const side = key === "truth" ? truthSide() : otherSide(truthSide());
+            const ending = endingOf(side);
+            return `
             <button class="truth-option ${state.truthChoice === key ? "is-selected" : ""}" type="button" data-truth="${key}">
-              <span class="truth-tag">版本 ${String.fromCharCode(65 + index)}</span>
-              <p>${esc(key === "truth" ? event.truth_short : event.distort_short)}</p>
+              <span class="truth-tag">结局 ${side}</span>
+              <p>${esc(ending.title)}</p>
+              <span class="truth-sub">${esc(ending.text)}</span>
             </button>
-          `).join("")}
+          `;
+          }).join("")}
         </div>
         <div class="accuse-hint">
           <span>指认被翻面的卡片：<b>${state.accused.length} / 2</b></span>
           <span>${state.accused.length === 0 ? "至少选 1 张" : state.accused.length === 2 ? "已选满" : "还可以再选 " + (2 - state.accused.length) + " 张"}</span>
         </div>
         <div class="vote-actions">
-          <span class="vote-status">TRUTH / ${state.truthChoice ? "已选择" : "未选择"} · ACCUSE / ${state.accused.length} 张</span>
+          <span class="vote-status">ENDING / ${state.truthChoice ? "已选择" : "未选择"} · ACCUSE / ${state.accused.length} 张</span>
           <button class="btn btn-small" type="button" data-action="submit-vote">提交投票并结算</button>
         </div>
       </div>
@@ -464,13 +486,13 @@ function computeResult() {
     if (state.flipped.includes(index)) hit += 1;
     else miss += 1;
   });
-  const score = (truthCorrect ? 3 : -2) + quizCorrect + hit * 2 - miss;
+  const score = (truthCorrect ? 3 : -2) + quizCorrect + hit * 2;
 
   let title = "被带节奏";
-  let text = "这一局，篡改版本跑在了前面。回到原始载体，再看一遍。";
+  let text = "这一局，另一结局跑在了前面。回到起始面，再看一遍。";
   if (score >= 9) {
     title = "明辨者";
-    text = "你没有被碎片带走。真相版本、追问与指认全部对齐，这就是核查者最好的状态。";
+    text = "你没有被碎片带走。本局结局、追问与指认全部对齐，这就是核查者最好的状态。";
   } else if (score >= 6) {
     title = "核查员";
     text = "证据链基本闭合。还有一两个细节可以再对齐，但你已经能分辨“事实”和“被加工过的说法”。";
@@ -479,7 +501,7 @@ function computeResult() {
     text = "你看到了问题，但还有几张卡没对上。下次先问一句：前提呢？";
   }
 
-  return { score, truthCorrect, quizCorrect, hit, miss, title, text };
+  return { score, truthCorrect, quizCorrect, hit, miss, truthSide: truthSide(), title, text };
 }
 
 function renderResult() {
@@ -487,7 +509,7 @@ function renderResult() {
   const result = state.result || computeResult();
   state.result = result;
   const pct = Math.max(0, Math.min(100, Math.round((result.score / MAX_SCORE) * 100)));
-  const accusePoints = result.hit * 2 - result.miss;
+  const accusePoints = result.hit * 2;
 
   $("#expView").innerHTML = `
     <div class="result">
@@ -503,15 +525,15 @@ function renderResult() {
       </div>
 
       <div class="result-breakdown">
-        <div><span>真相版本</span><b class="${result.truthCorrect ? "plus" : "minus"}">${result.truthCorrect ? "+3" : "-2"}</b></div>
+        <div><span>本局结局（${result.truthSide}）</span><b class="${result.truthCorrect ? "plus" : "minus"}">${result.truthCorrect ? "+3" : "-2"}</b></div>
         <div><span>核心追问（2 题）</span><b class="${result.quizCorrect ? "plus" : ""}">+${result.quizCorrect}</b></div>
-        <div><span>指认（命中 ${result.hit} / 误指 ${result.miss}）</span><b class="${accusePoints >= 0 ? "plus" : "minus"}">${accusePoints >= 0 ? "+" : ""}${accusePoints}</b></div>
+        <div><span>指认（命中 ${result.hit} / 误指 ${result.miss}，误指不扣分）</span><b class="plus">+${accusePoints}</b></div>
       </div>
 
       <section class="result-section">
         <div class="result-section-head">
           <h4>六张附加卡的真实状态</h4>
-          <span>FLIPPED / 2 OF 6</span>
+          <span>FLIPPED / 3 OF 6</span>
         </div>
         <div class="reveal-grid">
           ${event.extra.map((_, index) => revealCardHTML(event, index)).join("")}
@@ -531,10 +553,10 @@ function renderResult() {
           <article>
             <h5>推理提示</h5>
             <div class="hints-list">
-              ${event.hints.map(([type, , content]) => `
+              ${event.hints.map(([type, label, content]) => `
                 <div class="hint-item">
                   <span class="hint-type">${esc(type)}</span>
-                  <p>${esc(content)}</p>
+                  <p><b>${esc(label)}</b><br>${esc(content)}</p>
                 </div>
               `).join("")}
             </div>
@@ -553,23 +575,25 @@ function renderResult() {
 }
 
 function revealCardHTML(event, index) {
-  const [num, title, front, back, method] = event.extra[index];
+  const [num, title, front, back] = event.extra[index];
+  const current = cardSide(index);
   const flipped = state.flipped.includes(index);
   const side = state.revealSide[index] || "shown";
-  const text = side === "shown" ? (flipped ? back : front) : (flipped ? front : back);
+  const shownSide = side === "shown" ? current : otherSide(current);
+  const text = shownSide === "A" ? front : back;
   return `
     <article class="reveal-card" data-reveal="${index}">
       <div class="reveal-card-top">
         <span>CARD / ${num} · ${event.code}</span>
-        <span class="reveal-stamp ${flipped ? "" : "is-ok"}">${flipped ? "已被翻面" : "原貌未改"}</span>
+        <span class="reveal-stamp ${flipped ? "" : "is-ok"}">${flipped ? "已被翻面" : "起始面未改"}</span>
       </div>
       <h5>${esc(title)}</h5>
       <p class="reveal-text">${esc(text)}</p>
       <div class="side-toggle">
-        <button type="button" class="${side === "shown" ? "is-active" : ""}" data-reveal-side="${index}" data-side="shown">${flipped ? "当时看到的（篡改）" : "当时看到的（原貌）"}</button>
-        <button type="button" class="${side === "other" ? "is-active" : ""}" data-reveal-side="${index}" data-side="other">另一面</button>
+        <button type="button" class="${side === "shown" ? "is-active" : ""}" data-reveal-side="${index}" data-side="shown">当时看到的（${current} 面）</button>
+        <button type="button" class="${side === "other" ? "is-active" : ""}" data-reveal-side="${index}" data-side="other">另一面（${otherSide(current)} 面）</button>
       </div>
-      <p class="reveal-method">篡改手法：<b>${esc(method)}</b></p>
+      <p class="reveal-method">双面卡：<b>A 面 / B 面</b></p>
     </article>
   `;
 }
@@ -641,7 +665,7 @@ function handleAction(action) {
       break;
     case "submit-vote":
       if (!state.truthChoice) {
-        toast("先选择你采信的真相版本");
+        toast("先选择你采信的本局结局");
         return;
       }
       if (state.accused.length === 0) {
@@ -668,15 +692,17 @@ function handleAction(action) {
 function openReader(index) {
   const event = currentEvent();
   if (!event) return;
-  const [num, title, front, back, method] = event.extra[index];
+  const [num, title, front, back] = event.extra[index];
+  const side = cardSide(index);
+  const text = side === "A" ? front : back;
   const flipped = state.flipped.includes(index);
   const settled = state.phase === 4;
-  const text = settled ? (flipped ? back : front) : (flipped ? back : front); // 展示卡片当前朝向
-  const canCheck = state.phase === 1 && !state.checkUsed;
+  const already = state.checks.some((item) => item.index === index);
+  const canCheck = state.phase === 1 && state.checks.length < 2 && !already;
 
-  let meta = `<span>CASE ${event.code}</span><span>·</span><span>CARD ${num}</span><span class="reader-side-tag">附加信息卡</span>`;
+  let meta = `<span>CASE ${event.code}</span><span>·</span><span>CARD ${num}</span><span class="reader-side-tag">${side} 面 · 附加信息卡</span>`;
   if (settled) {
-    meta = `<span>CASE ${event.code}</span><span>·</span><span>CARD ${num}</span><span class="reader-side-tag ${flipped ? "is-back" : ""}">${flipped ? "背面 / 篡改版本" : "正面 / 原貌版本"}</span>`;
+    meta = `<span>CASE ${event.code}</span><span>·</span><span>CARD ${num}</span><span class="reader-side-tag ${flipped ? "is-back" : ""}">${side} 面 / ${flipped ? "已被翻面" : "起始面"}</span>`;
   }
 
   $("#modalContent").innerHTML = `
@@ -689,15 +715,20 @@ function openReader(index) {
       <div class="reader-actions">
         ${
           canCheck
-            ? `<button class="btn btn-small" type="button" data-check="${index}">核查此卡</button><span class="reader-hint">你只有 1 次核查机会，确认后不可撤销。</span>`
+            ? `<button class="btn btn-small" type="button" data-check="${index}">核查此卡</button><span class="reader-hint">还剩 ${2 - state.checks.length} 次核查机会，确认后不可撤销。</span>`
             : ""
         }
         ${
-          state.phase === 1 && state.checkUsed
-            ? '<span class="reader-hint">本局核查机会已使用。</span>'
+          state.phase === 1 && already
+            ? '<span class="reader-hint">这张卡已核查过。</span>'
             : ""
         }
-        ${settled ? `<span class="reader-stamp"><span class="reveal-stamp ${flipped ? "" : "is-ok"}">${flipped ? "已被翻面" : "原貌未改"}</span></span><span class="reader-hint">篡改手法：${esc(method)}</span>` : ""}
+        ${
+          state.phase === 1 && state.checks.length >= 2
+            ? '<span class="reader-hint">本局 2 次核查机会已用完。</span>'
+            : ""
+        }
+        ${settled ? `<span class="reader-stamp"><span class="reveal-stamp ${flipped ? "" : "is-ok"}">${flipped ? "已被翻面" : "起始面未改"}</span></span><span class="reader-hint">A 面 / B 面双面卡</span>` : ""}
         <button class="btn btn-small is-ghost" type="button" data-close>关闭</button>
       </div>
     </div>
@@ -706,13 +737,20 @@ function openReader(index) {
 }
 
 function handleCheck(index) {
-  if (state.checkUsed) return;
-  state.checkUsed = true;
-  state.checkedCard = index;
-  state.checkResult = state.flipped.includes(index);
+  if (state.phase !== 1) return;
+  if (state.checks.length >= 2) {
+    toast("2 次核查机会已用完");
+    return;
+  }
+  if (state.checks.some((item) => item.index === index)) {
+    toast("这张卡已经核查过了");
+    return;
+  }
+  const result = state.flipped.includes(index);
+  state.checks.push({ index, result });
   closeModal();
   refreshPhase();
-  toast(state.checkResult ? "核查结果：已被翻面篡改" : "核查结果：原貌未改");
+  toast(result ? "核查结果：已被翻面" : "核查结果：仍是起始面");
 }
 
 /* ---------- 卡库 ---------- */
@@ -770,10 +808,15 @@ function archiveHTML() {
   ];
   return `
     <div class="archive">
-      <div class="archive-head">
-        <p class="archive-code">${event.code} / ${event.orig} · ${esc(event.method)}</p>
-        <h2 class="archive-title" id="modalTitle">${esc(event.name)}</h2>
-        <div class="archive-tags">${event.tags.map((tag) => `<span>${esc(tag)}</span>`).join("")}</div>
+      <div class="archive-hero">
+        <figure class="archive-cover">
+          <img src="${event.cover}" alt="${esc(event.name)} 事件封面" width="600" height="836">
+        </figure>
+        <div class="archive-head">
+          <p class="archive-code">${event.code} / ${event.orig} · ${esc(event.method)}</p>
+          <h2 class="archive-title" id="modalTitle">${esc(event.name)}</h2>
+          <div class="archive-tags">${event.tags.map((tag) => `<span>${esc(tag)}</span>`).join("")}</div>
+        </div>
       </div>
       <div class="archive-tabs" role="tablist">
         ${tabs.map(([key, label]) => `<button class="archive-tab ${state.archiveTab === key ? "is-active" : ""}" type="button" data-tab="${key}" role="tab" aria-selected="${state.archiveTab === key}">${label}</button>`).join("")}
@@ -787,7 +830,7 @@ function archiveBodyHTML(event) {
   if (state.archiveTab === "base") {
     return `
       <section class="archive-section">
-        <h4>基础信息卡 / 2 张 · 开局正面公开，不可篡改</h4>
+        <h4>基础信息卡 / 2 张 · 开局公开，不可篡改</h4>
         <div class="archive-grid">
           ${event.base.map(([code, title, text]) => `
             <div class="archive-card">
@@ -804,18 +847,18 @@ function archiveBodyHTML(event) {
   if (state.archiveTab === "extra") {
     return `
       <section class="archive-section">
-        <h4>双面附加信息卡 / 6 张 · 6–8 人局 2 张 / 9–10 人局 3 张</h4>
+        <h4>双面附加信息卡 / 6 张 · 每局合计恰好翻 3 张</h4>
         ${event.extra.map(([num, title, front, back, method]) => `
           <div class="archive-card" style="margin-bottom:12px">
             <div class="archive-card-head"><span>附加卡 ${num}</span><span>${esc(method)}</span></div>
             <h5>${esc(title)}</h5>
             <div class="archive-sides">
               <div class="archive-side">
-                <span>正面 / 原貌版本</span>
+                <span>A 面</span>
                 <p>${esc(front)}</p>
               </div>
               <div class="archive-side is-back">
-                <span>背面 / 篡改版本</span>
+                <span>B 面</span>
                 <p>${esc(back)}</p>
               </div>
             </div>
@@ -830,10 +873,10 @@ function archiveBodyHTML(event) {
       <section class="archive-section">
         <h4>推理提示 / 主持人与易拉宝参考</h4>
         <div class="hints-list">
-          ${event.hints.map(([type, , content]) => `
+          ${event.hints.map(([type, label, content]) => `
             <div class="hint-item">
               <span class="hint-type">${esc(type)}</span>
-              <p>${esc(content)}</p>
+              <p><b>${esc(label)}</b><br>${esc(content)}</p>
             </div>
           `).join("")}
         </div>
@@ -855,16 +898,15 @@ function archiveBodyHTML(event) {
       <div class="archive-prose"><ul>${event.triggers.map((trigger) => `<li>${esc(trigger)}</li>`).join("")}</ul></div>
     </section>
     <section class="archive-section">
-      <h4>真相结论版本 / TWO VERSIONS</h4>
+      <h4>两个可能结局 / TWO ENDINGS</h4>
       <div class="archive-grid">
-        <div class="archive-card">
-          <div class="archive-card-head"><span>原始真相版本</span><span>核查员目标</span></div>
-          <p>${esc(event.truth)}</p>
-        </div>
-        <div class="archive-card" style="border-color:rgba(210,85,59,.3)">
-          <div class="archive-card-head"><span style="color:#b4472f">扭曲带节奏版本</span><span>剪辑怪目标</span></div>
-          <p>${esc(event.distort)}</p>
-        </div>
+        ${event.endings.map((ending) => `
+          <div class="archive-card">
+            <div class="archive-card-head"><span>结局 ${ending.key}</span><span>每局随机抽取其一</span></div>
+            <h5>${esc(ending.title)}</h5>
+            <p>${esc(ending.text)}</p>
+          </div>
+        `).join("")}
       </div>
     </section>
     <section class="archive-section">
@@ -901,19 +943,39 @@ function courseHTML(event) {
   `;
 }
 
+/* ---------- 课程章节 ---------- */
+function renderCourseGrid() {
+  const el = $("#courseGrid");
+  if (!el) return;
+  const chapters = (window.PRISM_DATA.course_chapters || []).filter((item) => item.unit !== "绪论");
+  el.innerHTML = chapters.map((item) => {
+    const short = item.unit.split(" ").slice(1).join(" ") || item.unit;
+    const points = String(item.concepts || "").split("；").filter(Boolean).slice(0, 3);
+    return `
+      <article class="course-card">
+        <span class="course-num">${esc(item.unit)}</span>
+        <h3>${esc(short)}</h3>
+        <p class="course-q">${esc(item.question)}</p>
+        <ul class="course-points">${points.map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
+        <div class="course-events">对应事件 <b>${esc(item.events)}</b></div>
+      </article>
+    `;
+  }).join("");
+}
+
 /* ---------- 计分与人数 ---------- */
 function renderScoreTables() {
   const scoreRows = [
-    ["核查员", "最终投票选择原始真相版本", 3],
-    ["核查员", "准确指认出一名剪辑怪", 2],
-    ["核查员", "被误导投错扭曲版本", -2],
+    ["核查员", "最终投票选择本局真相", 3],
+    ["核查员", "准确指认出一名剪辑怪（+2/人）", 2],
+    ["核查员", "被误导投错另一结局", -2],
     ["剪辑怪 / 标题党", "自己翻面篡改的线索成功每误导 1 人投错", 1],
     ["剪辑怪 / 标题党", "隐藏身份至结束未被多数人识破", 4],
     ["剪辑怪 / 标题党", "投票阶段被成功指认出身份", -3],
-    ["吃瓜群众", "最终投票选择原始真相版本", 2],
+    ["吃瓜群众", "最终投票选择本局真相", 2],
     ["吃瓜群众", "答对本局事件的【核心追问选择题】", 1],
-    ["吃瓜群众", "准确指认出一名剪辑怪", 2],
-    ["吃瓜群众", "盲目跟风投错扭曲版本", -2],
+    ["吃瓜群众", "准确指认出一名剪辑怪（+2/人）", 2],
+    ["吃瓜群众", "盲目跟风投错另一结局", -2],
   ];
   const scoreTable = $("#scoreTable");
   if (scoreTable) {
@@ -927,11 +989,11 @@ function renderScoreTables() {
   }
 
   const playerRows = [
-    ["6 人", "2", "1", "3", "2 张"],
-    ["7 人", "2", "2", "3", "2 张"],
-    ["8 人", "3", "2", "3", "2 张"],
-    ["9 人", "3", "2", "4", "3 张"],
-    ["10 人", "3", "3", "4", "3 张"],
+    ["6 人", "1", "1", "4", "3 张"],
+    ["7 人", "2", "1", "4", "3 张"],
+    ["8 人", "2", "2", "4", "3 张"],
+    ["9 人", "2", "2", "5", "3 张"],
+    ["10 人", "3", "2", "5", "3 张"],
   ];
   const playerTable = $("#playerTable");
   if (playerTable) {

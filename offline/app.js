@@ -4,14 +4,14 @@
    ============================================================ */
 
 const EVENTS = window.PRISM_DATA.events;
-const SAVE_KEY = "prism-offline-kit-v2";
+const SAVE_KEY = "prism-offline-kit-v3";
 
 const ROLE_TABLE = {
-  6: { good: 2, bad: 1, neutral: 3 },
-  7: { good: 2, bad: 2, neutral: 3 },
-  8: { good: 3, bad: 2, neutral: 3 },
-  9: { good: 3, bad: 2, neutral: 4 },
-  10: { good: 3, bad: 3, neutral: 4 },
+  6: { good: 1, bad: 1, neutral: 4 },
+  7: { good: 2, bad: 1, neutral: 4 },
+  8: { good: 2, bad: 2, neutral: 4 },
+  9: { good: 2, bad: 2, neutral: 5 },
+  10: { good: 3, bad: 2, neutral: 5 },
 };
 
 const STAGES = [
@@ -30,6 +30,7 @@ function createDefaultState() {
     eventCode: null,
     playerCount: 8,
     stage: 1,
+    truthSide: "A",
     roles: [],
     flipped: [],
     preCheck: null,
@@ -99,7 +100,27 @@ function isFlipped(num) {
 }
 
 function flipLimit() {
-  return state.playerCount >= 9 ? 3 : 2;
+  return 3;
+}
+
+const otherSide = (side) => (side === "A" ? "B" : "A");
+
+function truthSide() {
+  return state.truthSide === "B" ? "B" : "A";
+}
+
+function endingOf(side) {
+  const event = getEvent();
+  if (!event) return { key: side, title: "", text: "" };
+  const found = (event.endings || []).find((item) => item.key === side);
+  if (found) return found;
+  return side === "A"
+    ? { key: "A", title: event.truth_short, text: event.truth }
+    : { key: "B", title: event.distort_short, text: event.distort };
+}
+
+function cardSideOf(num) {
+  return isFlipped(num) ? otherSide(truthSide()) : truthSide();
 }
 
 function shuffleArray(list) {
@@ -152,6 +173,7 @@ function loadState() {
     }
     if (!ROLE_TABLE[state.playerCount]) state.playerCount = 8;
     if (![1, 2, 3, 4, 5].includes(state.stage)) state.stage = 1;
+    if (!["A", "B"].includes(state.truthSide)) state.truthSide = "A";
     state.roundEffects = state.roundEffects || { 1: { type: null, seat: null }, 2: { type: null, seat: null } };
     state.spoken = state.spoken || { 1: [], 2: [] };
     state.checks = state.checks || {};
@@ -324,16 +346,18 @@ function baseCardHTML([code, title, content]) {
 
 function extraCardHTML([num, title, front, back, method]) {
   const flipped = isFlipped(num);
+  const side = cardSideOf(num);
+  const text = side === "A" ? front : back;
   return `
-    <article class="card ${flipped ? "is-back" : ""} is-clickable" data-action="flip-card" data-num="${esc(num)}" role="button" tabindex="0" aria-label="附加卡 ${esc(num)} ${flipped ? "背面" : "正面"}">
+    <article class="card ${flipped ? "is-back" : ""} is-clickable" data-action="flip-card" data-num="${esc(num)}" role="button" tabindex="0" aria-label="附加卡 ${esc(num)} ${side} 面">
       <div class="card-label">
         <span>附加卡 ${esc(num)}</span>
-        <span class="tag secret ${flipped ? "tag-red" : "tag-green"}">${flipped ? "背面 / 篡改" : "正面 / 原貌"}</span>
+        <span class="tag secret ${flipped ? "tag-red" : "tag-green"}">${side} 面 · ${flipped ? "已翻面" : "起始面"}</span>
       </div>
       <h4>${esc(title)}</h4>
-      <p>${esc(flipped ? back : front)}</p>
+      <p>${esc(text)}</p>
       <div class="card-foot">
-        <span class="tag secret ${flipped ? "tag-red" : "tag-gold"}">${flipped ? "已被翻面" : esc(method)}</span>
+        <span class="tag secret ${flipped ? "tag-red" : "tag-gold"}">${flipped ? "与起始面相反" : "双面卡"}</span>
         <span class="inline-hint secret">${flipped ? "点击翻回" : "点击翻面"}</span>
       </div>
     </article>
@@ -351,7 +375,7 @@ function roleTableHTML() {
             const note = role === "核查员"
               ? "先行溯源 1 次 + 讨论后 1 次，共 2 次私密核查"
               : role === "剪辑怪"
-                ? `最多翻面 ${flipLimit()} 张；讨论后 1 次假核查伪装`
+                ? `合计翻恰好 ${flipLimit()} 张；讨论后 1 次假核查伪装`
                 : "讨论后 1 次核查；答对 2 道追问争 MVP";
             return `<tr><td class="num">${seat}</td><td class="secret ${roleClass(role)}">${role}</td><td>${note}</td></tr>`;
           }).join("")}
@@ -374,6 +398,7 @@ function eventPickerHTML() {
       <div class="event-picker">
         ${EVENTS.map((event) => `
           <button class="event-option ${state.eventCode === event.code ? "is-active" : ""}" type="button" data-action="select-event" data-code="${event.code}">
+            <span class="event-option-cover"><img src="${event.cover}" alt="" width="600" height="836" loading="lazy"></span>
             <span class="code">${event.code} / ${event.orig}</span>
             <h3>${esc(event.name)}</h3>
             <p>${esc(event.hook)}</p>
@@ -396,19 +421,36 @@ function stageOneHTML() {
   const cfg = ROLE_TABLE[state.playerCount] || ROLE_TABLE[8];
 
   return `
-    ${stageHead("STAGE 01 / DEAL", "发牌与亮出基础信息", "主持人随机抽取 1 张事件母卡自己留存，将对应的 2 张基础信息卡正面朝上摆在桌面中央；按人数配置向所有玩家秘密分发身份牌。", "约 5 分钟")}
+    ${stageHead("STAGE 01 / DEAL", "发牌与亮出两个结局", "主持人公开 2 张基础信息卡，宣读结局 A、B 的表述；随后秘密随机抽取其中一个作为本局真相并记下。重玩同一事件时重新抽取。", "约 5 分钟")}
     <div class="step">
-      <div class="step-head"><span class="step-num">01</span><h3>抽取事件母卡</h3></div>
+      <div class="step-head"><span class="step-num">01</span><h3>抽取事件母卡与两个结局</h3></div>
       <p>${event.code} · ${event.orig} · ${event.tags.map(esc).join(" / ")} · 推理难度 ${stars(event.difficulty)}</p>
+      <div class="truth-grid">
+        ${["A", "B"].map((side) => {
+          const ending = endingOf(side);
+          const active = truthSide() === side;
+          return `
+            <article class="truth-card ${active ? "is-active" : ""}">
+              <div class="truth-card-head"><span>结局 ${side}</span><span class="secret ${active ? "tag-red" : ""}">${active ? "本局真相" : "可能结局"}</span></div>
+              <h4>${esc(ending.title)}</h4>
+              <p>${esc(ending.text)}</p>
+            </article>
+          `;
+        }).join("")}
+      </div>
       <div class="step-actions">
+        <button class="btn btn-outline btn-small" type="button" data-action="random-truth">随机抽取本局真相</button>
+        <button class="btn btn-outline btn-small" type="button" data-action="set-truth" data-side="A">设为结局 A</button>
+        <button class="btn btn-outline btn-small" type="button" data-action="set-truth" data-side="B">设为结局 B</button>
         <button class="btn btn-outline btn-small" type="button" data-action="open-master">主持人查看母卡</button>
         <button class="btn btn-outline btn-small" type="button" data-action="random-event">随机换一个事件</button>
       </div>
+      <p class="inline-hint secret">当前本局真相：结局 ${truthSide()} · 仅主持人可见；先宣读两个结局，再抽取。</p>
     </div>
 
     <div class="step">
       <div class="step-head"><span class="step-num">02</span><h3>公开 2 张基础信息卡</h3></div>
-      <p>正面朝上摆在桌面中央，成为全员公有知识，不可篡改。</p>
+      <p>开局公开摆在桌面中央，成为全员公有知识，不可篡改。</p>
       <div class="card-grid">${event.base.map(baseCardHTML).join("")}</div>
     </div>
 
@@ -426,14 +468,15 @@ function stageOneHTML() {
       <div class="step-head"><span class="step-num">04</span><h3>本阶段检查</h3></div>
       <div class="checklist">
         ${checkItem(1, 1, "母卡已抽出并由主持人留存")}
-        ${checkItem(1, 2, "2 张基础卡已正面公开")}
-        ${checkItem(1, 3, "身份牌已秘密分发，玩家未公开身份")}
-        ${checkItem(1, 4, "已说明本局人数与私密核查次数")}
+        ${checkItem(1, 2, "已宣读结局 A、B 并秘密抽取本局真相")}
+        ${checkItem(1, 3, "2 张基础卡已公开")}
+        ${checkItem(1, 4, "身份牌已秘密分发，玩家未公开身份")}
+        ${checkItem(1, 5, "已说明本局人数与私密核查次数")}
       </div>
     </div>
 
     ${timerHTML("阶段一计时", [["发牌 3:00", 180], ["身份 2:00", 120]])}
-    ${stageFooter(null, 2, "阶段一结束后，进入阶段二：展示 6 张附加卡，由剪辑怪翻面。")}
+    ${stageFooter(null, 2, "阶段一结束后，进入阶段二：六张附加卡摆到本局真相一侧，由剪辑怪合计翻恰好 3 张。")}
   `;
 }
 
@@ -444,7 +487,7 @@ function preCheckHTML() {
     const tampered = state.preCheck.result === "tampered";
     return `
       <div class="result-banner secret">
-        <b>${tampered ? "已被翻面篡改" : "原貌未改"}</b>
+        <b>${tampered ? "已被翻面" : "起始面未改"}</b>
         <span>核查卡号 ${state.preCheck.card} · 结果不公开</span>
       </div>
       <p class="inline-hint">已记录本次先行溯源。请不要向全场公布核查对象和结果。</p>
@@ -465,22 +508,22 @@ function stageTwoHTML() {
   const event = getEvent();
   if (!event) return eventPickerHTML();
   return `
-    ${stageHead("STAGE 02 / FLIP", "翻面与先行核查", "先展示全部 6 张附加信息卡；剪辑怪闭眼协商后，从中任选最多 ${flipLimit()} 张翻至背面。随后全员睁眼，2 张基础卡 + 6 张附加卡一次性摆放为公有知识。", "约 9 分钟")}
+    ${stageHead("STAGE 02 / FLIP", "翻面与先行核查", "先把 6 张附加卡全部摆到本局真相一侧；剪辑怪闭眼协商后，合计翻恰好 3 张到另一面。随后全员睁眼，2 张基础卡 + 6 张附加卡一次性摆放为公有知识。", "约 9 分钟")}
     <div class="step">
       <div class="step-head"><span class="step-num">01</span><h3>展示 6 张附加信息卡</h3></div>
-      <p>先全部正面朝上展示。点击卡片可翻到背面；同局最多翻面 ${flipLimit()} 张，其余至少 ${6 - flipLimit()} 张保持正面作为交叉比对锚点。</p>
+      <p>先全部摆到本局真相一侧（当前：结局 ${truthSide()}）。点击卡片可翻到另一面；同局合计恰好翻 ${flipLimit()} 张，其余至少 ${6 - flipLimit()} 张保持起始面作为交叉比对锚点。</p>
       <div class="card-grid">${event.extra.map(extraCardHTML).join("")}</div>
       <div class="step-actions">
         <button class="btn btn-outline btn-small" type="button" data-action="present-cards">展示给玩家</button>
         <button class="btn btn-outline btn-small" type="button" data-action="random-flip">随机翻 ${flipLimit()} 张</button>
-        <button class="btn btn-outline btn-small" type="button" data-action="reset-flip">全部翻回正面</button>
+        <button class="btn btn-outline btn-small" type="button" data-action="reset-flip">全部翻回起始面</button>
         <span class="inline-hint secret">已翻面 ${state.flipped.length} / ${flipLimit()}</span>
       </div>
     </div>
 
     <div class="step">
       <div class="step-head"><span class="step-num">02</span><h3>核查员【先行溯源】</h3></div>
-      <p>在竞选管理员与第一轮发言开始前，核查员单独指定 1 张附加信息卡。主持人只向该核查员一人回复“原貌未改”或“已被翻面篡改”。</p>
+      <p>在竞选管理员与第一轮发言开始前，核查员单独指定 1 张附加信息卡。主持人只向该核查员一人回复“起始面未改”或“已被翻面”。</p>
       ${preCheckHTML()}
     </div>
 
@@ -488,7 +531,7 @@ function stageTwoHTML() {
       <div class="step-head"><span class="step-num">03</span><h3>本阶段检查</h3></div>
       <div class="checklist">
         ${checkItem(2, 1, "6 张附加卡已全部展示")}
-        ${checkItem(2, 2, "剪辑怪已闭眼协商并翻面（最多 ${flipLimit()} 张）")}
+        ${checkItem(2, 2, "剪辑怪已闭眼协商并合计翻恰好 " + flipLimit() + " 张")}
         ${checkItem(2, 3, "2 基础 + 6 附加已整齐摆放为公有知识")}
         ${checkItem(2, 4, "核查员已完成先行溯源，结果未公开")}
       </div>
@@ -596,7 +639,7 @@ function privateRecordsHTML() {
             <tr>
               <td class="num">${seat}</td>
               <td class="num">${esc(rec.card)}</td>
-              <td class="${rec.result === "tampered" ? "role-bad" : "role-good"}">${rec.result === "tampered" ? "已被翻面篡改" : "原貌未改"}</td>
+              <td class="${rec.result === "tampered" ? "role-bad" : "role-good"}">${rec.result === "tampered" ? "已被翻面" : "起始面未改"}</td>
             </tr>
           `).join("")}
         </tbody>
@@ -609,7 +652,7 @@ function stageFourHTML() {
   if (!getEvent()) return eventPickerHTML();
   const done = Object.keys(state.privateChecks).length;
   return `
-    ${stageHead("STAGE 04 / CHECK", "全员单独私密核查", "两轮发言全部结束后，不再公开辩论。所有玩家各自秘密指定桌面上的 1 张附加信息卡编号；主持人仅向该玩家一人回复“原貌未改”或“已被翻面篡改”。结果绝对保密。", "约 5 分钟")}
+    ${stageHead("STAGE 04 / CHECK", "全员单独私密核查", "两轮发言全部结束后，不再公开辩论。所有玩家各自秘密指定桌面上的 1 张附加信息卡编号；主持人仅向该玩家一人回复“起始面未改”或“已被翻面”。结果绝对保密。", "约 5 分钟")}
     <div class="step">
       <div class="step-head"><span class="step-num">01</span><h3>逐位玩家单独核查</h3></div>
       <p>点击座位打开私密核查面板，确认只有该玩家本人能看到屏幕。已核查 ${done} / ${state.playerCount} 人。</p>
@@ -659,7 +702,7 @@ function ballotTableHTML() {
     <div class="table-wrap">
       <table class="data-table ballot-table">
         <thead>
-          <tr><th>座位</th><th>真相版本</th><th>指认 1</th><th>指认 2</th><th>Q1</th><th>Q2</th></tr>
+          <tr><th>座位</th><th>本局结局</th><th>指认 1</th><th>指认 2</th><th>Q1</th><th>Q2</th></tr>
         </thead>
         <tbody>
           ${seats().map((seat) => {
@@ -670,7 +713,7 @@ function ballotTableHTML() {
             return `
               <tr>
                 <td class="num">${seat}</td>
-                <td>${selectHTML("vote", seat, [["truth", "原始真相"], ["distort", "扭曲版本"]], vote)}</td>
+                <td>${selectHTML("vote", seat, [["A", "结局 A"], ["B", "结局 B"]], vote)}</td>
                 <td>${selectHTML("accuse1", seat, others, acc[0] || "")}</td>
                 <td>${selectHTML("accuse2", seat, others, acc[1] || "")}</td>
                 <td>${neutral ? `<input type="checkbox" data-quiz="q1" data-seat="${seat}" ${state.quiz[seat]?.q1 ? "checked" : ""} aria-label="座位 ${seat} 第 1 题答对">` : `<span class="inline-hint">—</span>`}</td>
@@ -693,7 +736,7 @@ function resultHTML() {
   return `
     <div class="result-banner">
       <b>${r.camp === "平局" ? "平局 · 主持人裁决" : `${r.camp}获胜`}</b>
-      <span>真相 ${r.truthVotes} 票 · 扭曲 ${r.distortVotes} 票 · 未填 ${abstain} 票</span>
+      <span>结局 ${r.truthSide} ${r.truthVotes} 票 · 另一结局 ${r.distortVotes} 票 · 未填 ${abstain} 票</span>
     </div>
     <div class="table-wrap">
       <table class="scoreboard">
@@ -706,7 +749,7 @@ function resultHTML() {
               <td class="num">${i + 1}</td>
               <td class="num">${row.seat}</td>
               <td class="${roleClass(row.role)}">${row.role}</td>
-              <td>${row.vote === "truth" ? "原始真相" : row.vote === "distort" ? "扭曲版本" : "未填"}</td>
+              <td>${row.vote === r.truthSide ? `结局 ${r.truthSide}（真相）` : row.vote ? `结局 ${row.vote}` : "未填"}</td>
               <td>${row.acc.length ? `${row.acc.join(" / ")} 号${row.correctAccuse ? " ✓" : ""}` : "—"}</td>
               <td>${(row.q1 ? 1 : 0) + (row.q2 ? 1 : 0)} / 2</td>
               <td class="num total ${row.score >= 0 ? "plus" : "minus"}">${row.score > 0 ? "+" : ""}${row.score}</td>
@@ -715,21 +758,21 @@ function resultHTML() {
         </tbody>
       </table>
     </div>
-    <p class="side-note">MVP：${mvp.seat} 号玩家 · ${mvp.score} 分。轻量测试版按简化口径计分：剪辑怪以“扭曲票数 + 是否被指认”结算；完整规则以机制说明书为准。</p>
+    <p class="side-note">MVP：${mvp.seat} 号玩家 · ${mvp.score} 分。轻量测试版按简化口径计分：剪辑怪以“另一结局票数 + 是否被指认”结算；核查员与吃瓜群众的指认分按正确人数累计（最多 2 人）。完整规则以机制说明书为准。</p>
   `;
 }
 
 function stageFiveHTML() {
   const event = getEvent();
   if (!event) return eventPickerHTML();
-  const truth = seats().filter((s) => state.votes[s] === "truth").length;
-  const distort = seats().filter((s) => state.votes[s] === "distort").length;
+  const truth = seats().filter((s) => state.votes[s] === truthSide()).length;
+  const distort = seats().filter((s) => state.votes[s] && state.votes[s] !== truthSide()).length;
 
   return `
-    ${stageHead("STAGE 05 / VOTE", "匿名投票、核心追问与双线结算", "核验完成即刻投票，不留额外扯皮时间。逐位玩家填写：① 认定的事件真相版本；② 怀疑的剪辑怪 1–2 人。吃瓜群众加答 2 道核心追问。", "约 12 分钟")}
+    ${stageHead("STAGE 05 / VOTE", "匿名投票、核心追问与双线结算", "核验完成即刻投票，不留额外扯皮时间。逐位玩家填写：① 认定的本局结局（A/B）；② 怀疑的剪辑怪 1–2 人。吃瓜群众加答 2 道核心追问。", "约 12 分钟")}
     <div class="step">
       <div class="step-head"><span class="step-num">01</span><h3>逐位记录匿名投票</h3></div>
-      <p>投票对玩家匿名，主持人逐张收集后录入。真相 ${truth} 票 · 扭曲 ${distort} 票 · 未填 ${state.playerCount - truth - distort} 票。</p>
+      <p>投票对玩家匿名，主持人逐张收集后录入。结局 ${truthSide()} ${truth} 票 · 另一结局 ${distort} 票 · 未填 ${state.playerCount - truth - distort} 票。</p>
       ${ballotTableHTML()}
       <div class="step-actions">
         <button class="btn btn-outline btn-small" type="button" data-action="clear-votes">清空投票</button>
@@ -739,7 +782,7 @@ function stageFiveHTML() {
 
     <div class="step">
       <div class="step-head"><span class="step-num">02</span><h3>双线结算</h3></div>
-      <p>第一步判定阵营胜负：多数票匹配原始真相则核查员阵营获胜，多数票采信扭曲版本则剪辑怪阵营获胜。第二步按角色核算个人得分，评出 MVP。</p>
+      <p>第一步判定阵营胜负：多数票选中本局真相（结局 ${truthSide()}）则核查员阵营获胜，多数票选中另一结局则剪辑怪阵营获胜。第二步按角色核算个人得分，评出 MVP。</p>
       <div class="step-actions">
         <button class="btn btn-red btn-small" type="button" data-action="settle">结算本局</button>
         <button class="btn btn-outline btn-small" type="button" data-action="copy-record">复制本局记录</button>
@@ -749,7 +792,7 @@ function stageFiveHTML() {
 
     <div class="step">
       <div class="step-head"><span class="step-num">03</span><h3>课程复盘</h3></div>
-      <p>翻开事件母卡，将所有被翻面的附加卡翻回正面，公布 2 道核心追问的正确答案与解析；带全员对比“原始碎片 / 篡改版本 / 私密核查如何打破盲从 / 管理员话语权”。</p>
+      <p>翻开事件母卡，将所有被翻面的附加卡翻回起始面，公布 2 道核心追问的正确答案与解析；带全员对比“起始面 / 另一面 / 私密核查如何打破盲从 / 管理员话语权”。</p>
       <div class="checklist">
         ${checkItem(5, 1, "匿名投票已统计")}
         ${checkItem(5, 2, "阵营胜负已判定")}
@@ -774,6 +817,7 @@ function renderSidebar() {
   sideEvent.innerHTML = `
     <h3>EVENT / 本局事件</h3>
     ${event ? `
+      <img class="side-event-cover" src="${event.cover}" alt="" width="600" height="836" loading="lazy">
       <p class="side-event-code">${event.code} / ${event.orig}</p>
       <p class="side-event-name">${esc(event.name)}</p>
       <div class="side-event-meta">${event.tags.map((tag) => `<span class="tag">${esc(tag)}</span>`).join("")}<span class="tag tag-gold">${stars(event.difficulty)}</span></div>
@@ -800,8 +844,9 @@ function renderSidebar() {
     <div class="side-list">
       <div class="side-list-item"><span>当前阶段</span><b>${state.stage} / 5 · ${STAGES[state.stage - 1].name}</b></div>
       <div class="side-list-item"><span>管理员</span><b>${state.adminSeat ? `${state.adminSeat} 号` : "未选出"}</b></div>
-      <div class="side-list-item"><span>先行核查</span><b>${state.preCheck ? `${state.preCheck.card} 号 · ${state.preCheck.result === "tampered" ? "已翻面" : "原貌"}` : "未使用"}</b></div>
-      <div class="side-list-item"><span>投票</span><b>${state.settled ? `${state.result.truthVotes} 真相 / ${state.result.distortVotes} 扭曲` : "未结算"}</b></div>
+      <div class="side-list-item"><span>本局真相</span><b class="secret">结局 ${truthSide()}</b></div>
+      <div class="side-list-item"><span>先行核查</span><b>${state.preCheck ? `${state.preCheck.card} 号 · ${state.preCheck.result === "tampered" ? "已翻面" : "起始面"}` : "未使用"}</b></div>
+      <div class="side-list-item"><span>投票</span><b>${state.settled ? `结局 ${state.result.truthSide} ${state.result.truthVotes} / 另一结局 ${state.result.distortVotes}` : "未结算"}</b></div>
       <div class="side-list-item"><span>阵营</span><b>${state.settled ? state.result.camp : "—"}</b></div>
       <div class="side-list-item"><span>MVP</span><b>${state.settled && state.scores.length ? `${[...state.scores].sort((a, b) => b.score - a.score)[0].seat} 号` : "—"}</b></div>
     </div>
@@ -895,14 +940,21 @@ function openMasterModal() {
     return;
   }
   openModal(`事件母卡 · ${event.code}`, `
-    <div class="modal-warning">以下包含原始真相与篡改版本。请勿让玩家看到屏幕；复盘时再公布。</div>
+    <div class="modal-warning">以下包含两个可能结局与本局真相。请勿让玩家看到屏幕；复盘时再公布。</div>
     <p><b>${esc(event.name)}</b> · ${event.orig} · ${event.tags.map(esc).join(" / ")}</p>
     <h3>谣言手法</h3><p>${esc(event.method)}</p>
     <h3>客观事实</h3><ul>${event.facts.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
     <h3>当事人主观感受</h3><ul>${event.feelings.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
     <h3>容易被放大的情绪点</h3><ul>${event.triggers.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
-    <h3>原始真相版本</h3><p>${esc(event.truth)}</p>
-    <h3>扭曲带节奏版本</h3><p>${esc(event.distort)}</p>
+    <h3>两个可能结局</h3>
+    ${["A", "B"].map((side) => {
+      const ending = endingOf(side);
+      return `<div class="modal-ending ${truthSide() === side ? "is-active" : ""}">
+        <h4>结局 ${side}${truthSide() === side ? " · 本局真相" : ""}</h4>
+        <p><b>${esc(ending.title)}</b></p>
+        <p>${esc(ending.text)}</p>
+      </div>`;
+    }).join("")}
     <h3>核心追问</h3>
     <div class="modal-question"><b>Q1 · ${esc(event.q1)}</b></div>
     <div class="modal-question"><b>Q2 · ${esc(event.q2)}</b></div>
@@ -920,18 +972,18 @@ function openMasterModal() {
 
 function openHelpModal() {
   openModal("规则速查 · 五阶段", `
-    <h3>阶段一 · 发牌与基础信息</h3>
-    <p>主持人抽 1 张母卡留存；公开 2 张基础卡；按人数秘密分发身份牌。</p>
+    <h3>阶段一 · 发牌与两个结局</h3>
+    <p>主持人公开 2 张基础卡，宣读结局 A、B，秘密随机抽取其一作为本局真相；按人数秘密分发身份牌。</p>
     <h3>阶段二 · 翻面与先行核查</h3>
-    <p>展示 6 张附加卡；剪辑怪 6–8 人局最多翻面 2 张，9–10 人局最多翻面 3 张；核查员在竞选前单独核查 1 张。</p>
+    <p>六张附加卡先全部摆到本局真相一侧；全体剪辑怪合计翻恰好 3 张到另一面；核查员在竞选前单独核查 1 张。</p>
     <h3>阶段三 · 竞选与两轮发言</h3>
     <p>15 秒自荐选出管理员；管理员每轮二选一发动【禁言】或【加言】；两轮各 45 秒。</p>
     <h3>阶段四 · 全员私密核查</h3>
-    <p>每位玩家秘密指定 1 张附加卡；主持人单独回复，结果不公开。</p>
+    <p>每位玩家秘密指定 1 张附加卡；核查员累计 2 次（阶段二已用 1 次），其余玩家累计 1 次。主持人单独回复，结果不公开。</p>
     <h3>阶段五 · 投票与双线结算</h3>
-    <p>匿名填写真相版本 + 指认 1–2 名剪辑怪；吃瓜群众加答 2 道追问；先判阵营，再算个人分与 MVP。</p>
+    <p>匿名填写结局 A/B + 指认 1–2 名剪辑怪；吃瓜群众加答 2 道追问；先判阵营，再算个人分与 MVP。</p>
     <h3>轻量版计分口径</h3>
-    <p>核查员：真相 +3 / 指认成功 +2 / 扭曲 -2；剪辑怪：每张扭曲票 +1，未被指认 +4，被指认 -3；吃瓜群众：真相 +2 / 每题 +1 / 指认成功 +2 / 扭曲 -2。完整规则以机制说明书为准。</p>
+    <p>核查员：本局真相 +3 / 指认正确 +2 分/人 / 另一结局 -2；剪辑怪：每张另一结局票 +1，未被指认 +4，被指认 -3；吃瓜群众：本局真相 +2 / 每题 +1 / 指认正确 +2 分/人 / 另一结局 -2。完整规则以机制说明书为准。</p>
     <h3>主持提示</h3>
     <ul>
       <li>所有投票、核查、身份信息仅主持人可见，可用顶部“主持遮罩”快速隐藏。</li>
@@ -948,17 +1000,17 @@ function openPresentationModal() {
     <div class="modal-warning">请将屏幕转向玩家。当前视图只展示 6 张附加卡的公开面。</div>
     <div class="presentation-grid">
       ${event.extra.map(([num, title, front, back]) => {
-        const flipped = isFlipped(num);
+        const side = cardSideOf(num);
         return `
           <article class="presentation-card">
             <div class="presentation-head"><span>附加卡 ${esc(num)}</span><span>公开面</span></div>
             <h4>${esc(title)}</h4>
-            <p>${esc(flipped ? back : front)}</p>
+            <p>${esc(side === "A" ? front : back)}</p>
           </article>
         `;
       }).join("")}
     </div>
-    <p class="side-note">同局最多翻面 ${flipLimit()} 张，其余至少 ${6 - flipLimit()} 张保持正面，作为交叉比对锚点。</p>
+    <p class="side-note">同局合计恰好翻 ${flipLimit()} 张，其余 ${6 - flipLimit()} 张保持起始面，作为交叉比对锚点。</p>
   `, "PUBLIC VIEW / 玩家可见");
 }
 
@@ -996,7 +1048,7 @@ function revealPreCheck() {
   const result = tampered ? "tampered" : "clean";
   $("#precheckResult").innerHTML = `
     <div class="result-banner">
-      <b>${tampered ? "已被翻面篡改" : "原貌未改"}</b>
+      <b>${tampered ? "已被翻面" : "起始面未改"}</b>
       <span>核查卡号 ${esc(card)}</span>
     </div>
     <button class="btn btn-ink btn-small" type="button" data-action="precheck-confirm" data-card="${esc(card)}" data-result="${result}">确认并记录</button>
@@ -1026,7 +1078,7 @@ function revealPrivate(seat) {
   const result = tampered ? "tampered" : "clean";
   $("#privateResult").innerHTML = `
     <div class="result-banner">
-      <b>${tampered ? "已被翻面篡改" : "原貌未改"}</b>
+      <b>${tampered ? "已被翻面" : "起始面未改"}</b>
       <span>玩家 ${seat} · 核查卡号 ${esc(card)}</span>
     </div>
     <button class="btn btn-ink btn-small" type="button" data-action="private-confirm" data-seat="${seat}" data-card="${esc(card)}" data-result="${result}">确认并记录</button>
@@ -1037,8 +1089,9 @@ function revealPrivate(seat) {
 function settleGame() {
   const event = getEvent();
   if (!event) return;
-  const truthVotes = seats().filter((seat) => state.votes[seat] === "truth").length;
-  const distortVotes = seats().filter((seat) => state.votes[seat] === "distort").length;
+  const truthSideNow = truthSide();
+  const truthVotes = seats().filter((seat) => state.votes[seat] === truthSideNow).length;
+  const distortVotes = seats().filter((seat) => state.votes[seat] && state.votes[seat] !== truthSideNow).length;
   if (truthVotes + distortVotes === 0) {
     toast("请先填写至少一张投票");
     return;
@@ -1050,31 +1103,32 @@ function settleGame() {
     const role = roleOf(seat);
     const vote = state.votes[seat] || "";
     const acc = state.accusations[seat] || [];
-    const correctAccuse = acc.some((target) => badSeats.includes(target));
+    const correctHits = acc.filter((target) => badSeats.includes(target)).length;
+    const correctAccuse = correctHits > 0;
     const q1 = !!state.quiz[seat]?.q1;
     const q2 = !!state.quiz[seat]?.q2;
     let score = 0;
 
     if (role === "核查员") {
-      if (vote === "truth") score += 3;
-      if (correctAccuse) score += 2;
-      if (vote === "distort") score -= 2;
+      if (vote === truthSideNow) score += 3;
+      score += correctHits * 2;
+      if (vote && vote !== truthSideNow) score -= 2;
     } else if (role === "剪辑怪") {
       score += distortVotes;
       const accusedBy = seats().filter((s) => (state.accusations[s] || []).includes(seat)).length;
       score += accusedBy === 0 ? 4 : -3;
     } else {
-      if (vote === "truth") score += 2;
+      if (vote === truthSideNow) score += 2;
       if (q1) score += 1;
       if (q2) score += 1;
-      if (correctAccuse) score += 2;
-      if (vote === "distort") score -= 2;
+      score += correctHits * 2;
+      if (vote && vote !== truthSideNow) score -= 2;
     }
-    return { seat, role, vote, acc, correctAccuse, q1, q2, score };
+    return { seat, role, vote, acc, correctHits, correctAccuse, q1, q2, score };
   });
 
   state.settled = true;
-  state.result = { truthVotes, distortVotes, camp };
+  state.result = { truthSide: truthSideNow, truthVotes, distortVotes, camp };
   state.scores = scores;
   render();
   toast("已结算：向下查看阵营与个人得分");
@@ -1092,12 +1146,12 @@ function recordText() {
     `- 身份：核查员 ${roleCounts().good} / 剪辑怪 ${roleCounts().bad} / 吃瓜群众 ${roleCounts().neutral}`,
     `- 翻面：${state.flipped.length ? `${[...state.flipped].sort().join("、")} 号` : "无"}`,
     `- 私密核查：${Object.keys(state.privateChecks).length} / ${state.playerCount} 人`,
-    r ? `- 投票：真相 ${r.truthVotes} / 扭曲 ${r.distortVotes}` : "- 投票：未结算",
+    r ? `- 投票：结局 ${r.truthSide} ${r.truthVotes} / 另一结局 ${r.distortVotes}` : "- 投票：未结算",
     r ? `- 阵营：${r.camp}` : "",
     sorted.length ? `- MVP：${sorted[0].seat} 号（${sorted[0].score} 分）` : "",
     "",
     "## 个人得分",
-    ...sorted.map((row) => `- ${row.seat} 号（${row.role}）：${row.score} 分（投票 ${row.vote === "truth" ? "真相" : row.vote === "distort" ? "扭曲" : "未填"}；指认 ${row.acc.length ? `${row.acc.join("/")} 号` : "无"}；追问 ${(row.q1 ? 1 : 0) + (row.q2 ? 1 : 0)}/2）`),
+    ...sorted.map((row) => `- ${row.seat} 号（${row.role}）：${row.score} 分（投票 ${row.vote ? `结局 ${row.vote}` : "未填"}；指认 ${row.acc.length ? `${row.acc.join("/")} 号` : "无"}；追问 ${(row.q1 ? 1 : 0) + (row.q2 ? 1 : 0)}/2）`),
   ].filter(Boolean).join("\n");
 }
 
@@ -1190,6 +1244,21 @@ function handleAction(action, el) {
     case "select-event":
       selectEvent(el.dataset.code);
       break;
+    case "set-truth": {
+      const side = el.dataset.side === "B" ? "B" : "A";
+      state.truthSide = side;
+      if (state.flipped.length || state.preCheck || state.settled) resetRoundData();
+      render();
+      toast(`本局真相：结局 ${side}`);
+      break;
+    }
+    case "random-truth": {
+      state.truthSide = Math.random() < 0.5 ? "A" : "B";
+      if (state.flipped.length || state.preCheck || state.settled) resetRoundData();
+      render();
+      toast(`随机抽取：结局 ${state.truthSide}`);
+      break;
+    }
     case "random-event":
       randomEvent();
       break;
@@ -1213,7 +1282,7 @@ function handleAction(action, el) {
     case "reset-flip":
       state.flipped = [];
       render();
-      toast("已全部翻回正面");
+      toast("已全部翻回起始面");
       break;
     case "precheck-open":
       openPreCheckModal();

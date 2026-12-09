@@ -957,15 +957,15 @@ ol {
 
 .course-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .course-card {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 30px 28px 26px;
+  gap: 12px;
+  padding: 24px 22px 22px;
   background: var(--paper-3);
   border: 1px solid var(--line-paper);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
@@ -981,15 +981,15 @@ ol {
 
 .course-card h3 {
   font-family: var(--serif);
-  font-size: clamp(24px, 2.4vw, 32px);
+  font-size: clamp(21px, 1.8vw, 26px);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
 .course-q {
-  font-size: 13px;
-  line-height: 1.9;
+  font-size: 12px;
+  line-height: 1.8;
   color: var(--paper-muted);
 }
 
@@ -999,7 +999,7 @@ ol {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.7;
   color: #2a2b30;
 }
@@ -1759,8 +1759,30 @@ ol {
   transform: scaleX(1);
 }
 
+.event-cover {
+  margin: -18px -18px 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #d9d4c8;
+}
+
+.event-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: saturate(0.96);
+  transition: transform 0.7s var(--ease);
+}
+
+.event-card:hover .event-cover img {
+  transform: scale(1.045);
+}
+
 .event-card-top {
   display: flex;
+  margin-top: 14px;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -3401,9 +3423,32 @@ ol {
 }
 
 /* archive */
-.archive-head {
+.archive-hero {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
   padding-bottom: 20px;
   border-bottom: 1px solid var(--line-paper);
+}
+
+.archive-cover {
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #d9d4c8;
+}
+
+.archive-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.archive-head {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .archive-code {
@@ -3757,7 +3802,7 @@ ol {
   }
 
   .course-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .score-grid {
@@ -4086,6 +4131,23 @@ ol {
 @media (max-width: 560px) {
   :root {
     --wrap: calc(100% - 32px);
+  }
+
+  .event-cover {
+    aspect-ratio: 2.1 / 1;
+  }
+
+  .course-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .archive-hero {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .archive-cover {
+    width: 150px;
   }
 
   .hero-actions {
