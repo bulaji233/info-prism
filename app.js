@@ -251,8 +251,8 @@ function renderGame() {
       <div class="game-body">
         <div class="table-main">
           <div class="table-label">
-            <span>PUBLIC CARDS / 08 张公有卡</span>
-            <span>${state.phase === 3 ? "3 张被翻面，勾选你认为最可疑的 2 张" : "点击卡片阅读全文"}</span>
+            <span>PUBLIC CARDS / 8 张公有卡</span>
+            <span>${state.phase === 3 ? "3 张被翻面，勾选你认为最可疑的卡片（最多 2 张）" : "点击卡片阅读全文"}</span>
           </div>
           <div class="base-row">
             ${event.base.map(([code, title, text]) => `
@@ -307,7 +307,7 @@ function sideHTML() {
       </ul>
     </div>
     <div class="side-block">
-      <p class="side-note">6 张附加卡中恰好翻 3 张，桌面上始终至少保留 3 张起始面卡。找到它们，就能拆掉另一结局的暗示。</p>
+      <p class="side-note">6 张附加卡中恰好翻 3 张，桌面上始终至少保留 3 张起始面卡。找到它们，就能推翻另一结局的暗示。</p>
     </div>
   `;
 }
@@ -354,7 +354,7 @@ function phasePanelHTML() {
             </div>
           </div>
           <div class="phase-actions">
-            <span class="phase-note">先想清楚：哪两张卡最可能决定整局判断？两次机会可以都用在同一张卡上吗——不可以，每张只能查一次。</span>
+            <span class="phase-note">先想清楚：哪两张卡最可能决定整局判断？两次机会可以都用在同一张卡上吗？不可以，每张只能查一次。</span>
           </div>
         </div>
       `;
@@ -367,7 +367,7 @@ function phasePanelHTML() {
         <div class="phase-head">
           <div>
             <p class="phase-kicker">STEP 02 / 核查结果</p>
-            <h3 class="phase-title">${last.result ? "这张卡被翻过面。" : "这张卡仍是起始面。"}</h3>
+            <h3 class="phase-title">${last.result ? "这张卡已被翻面。" : "这张卡仍是起始面。"}</h3>
           </div>
         </div>
         <div class="check-result ${last.result ? "is-bad" : "is-ok"}">
@@ -419,7 +419,7 @@ function phasePanelHTML() {
           <div>
             <p class="phase-kicker">STEP 04 / 匿名投票</p>
             <h3 class="phase-title">你采信哪一版？</h3>
-            <p class="phase-desc">先选你采信的本局结局，再在下方 6 张卡里勾选你认为被翻面的 2 张。6 张中恰好 3 张被翻，可以少选，但至少要指认 1 张。</p>
+            <p class="phase-desc">先选你采信的本局结局，再在下方 6 张卡里勾选你认为被翻面的卡片：最多 2 张、至少 1 张。6 张中恰好 3 张被翻，两张都命中计 +4 分。</p>
           </div>
         </div>
         <div class="vote-grid">
@@ -489,16 +489,16 @@ function computeResult() {
   const score = (truthCorrect ? 3 : -2) + quizCorrect + hit * 2;
 
   let title = "被带节奏";
-  let text = "这一局，另一结局跑在了前面。回到起始面，再看一遍。";
+  let text = "这一局，另一结局占了上风。回到起始面，再看一遍。";
   if (score >= 9) {
     title = "明辨者";
-    text = "你没有被碎片带走。本局结局、追问与指认全部对齐，这就是核查者最好的状态。";
+    text = "你没有被碎片带走。本局结局、追问与指认全部对齐，这就是核查员最好的状态。";
   } else if (score >= 6) {
     title = "核查员";
-    text = "证据链基本闭合。还有一两个细节可以再对齐，但你已经能分辨“事实”和“被加工过的说法”。";
+    text = "几条线索基本串起来了，还有一两个细节对不上，但你已经能分辨“事实”和“被加工过的说法”。";
   } else if (score >= 3) {
     title = "吃瓜群众";
-    text = "你看到了问题，但还有几张卡没对上。下次先问一句：前提呢？";
+    text = "你看到了问题，但还有几张卡没对上。下次先核对前提。";
   }
 
   return { score, truthCorrect, quizCorrect, hit, miss, truthSide: truthSide(), title, text };
@@ -966,13 +966,13 @@ function renderCourseGrid() {
 /* ---------- 计分与人数 ---------- */
 function renderScoreTables() {
   const scoreRows = [
-    ["核查员", "最终投票选择本局真相", 3],
+    ["核查员", "最终投票选中主持人抽定的结局", 3],
     ["核查员", "准确指认出一名剪辑怪（+2/人）", 2],
     ["核查员", "被误导投错另一结局", -2],
-    ["剪辑怪 / 标题党", "自己翻面篡改的线索成功每误导 1 人投错", 1],
-    ["剪辑怪 / 标题党", "隐藏身份至结束未被多数人识破", 4],
-    ["剪辑怪 / 标题党", "投票阶段被成功指认出身份", -3],
-    ["吃瓜群众", "最终投票选择本局真相", 2],
+    ["剪辑怪", "自己翻面篡改的线索成功每误导 1 人投错", 1],
+    ["剪辑怪", "隐藏身份至结束未被多数人识破", 4],
+    ["剪辑怪", "投票阶段被成功指认出身份", -3],
+    ["吃瓜群众", "最终投票选中主持人抽定的结局", 2],
     ["吃瓜群众", "答对本局事件的【核心追问选择题】", 1],
     ["吃瓜群众", "准确指认出一名剪辑怪（+2/人）", 2],
     ["吃瓜群众", "盲目跟风投错另一结局", -2],
